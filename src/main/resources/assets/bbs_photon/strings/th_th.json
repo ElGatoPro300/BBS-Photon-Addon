@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "ไม่รองรับค่าประเภทนี้",
   "bbs_photon.materials.orphans": "รายการที่ไม่มีเจ้าของ",
   "bbs_photon.materials.orphans_help": "รายการเหล่านี้ไม่ตรงกับตัวแปรใดของเอฟเฟกต์แล้ว การลบรายการหนึ่งจะทำให้คีย์เฟรมของรายการถัดไปเลื่อนตำแหน่ง",
-  "bbs_photon.materials.orphan_row": "%s › วัสดุ %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › วัสดุ %s · %s",
+  "bbs_photon.materials.pick_texture": "เลือกเท็กซ์เจอร์",
+  "bbs_photon.materials.textures": "เท็กซ์เจอร์"
 }

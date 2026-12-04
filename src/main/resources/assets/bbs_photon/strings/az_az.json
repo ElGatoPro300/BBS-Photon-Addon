@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "dəstəklənməyən dəyər növü",
   "bbs_photon.materials.orphans": "Sahibsiz yazılar",
   "bbs_photon.materials.orphans_help": "Bu yazılar artıq effektin heç bir dəyişəninə uyğun gəlmir. Birini silmək ondan sonrakı yazıların açar kadrlarını sürüşdürür.",
-  "bbs_photon.materials.orphan_row": "%s › material %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › material %s · %s",
+  "bbs_photon.materials.pick_texture": "Tekstura seç",
+  "bbs_photon.materials.textures": "Teksturalar"
 }

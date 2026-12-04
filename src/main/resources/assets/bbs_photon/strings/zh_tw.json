@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "不支援的值類型",
   "bbs_photon.materials.orphans": "孤立項目",
   "bbs_photon.materials.orphans_help": "這些項目已不再對應效果中的任何變數。刪除其中一個會使其後項目的關鍵影格錯位。",
-  "bbs_photon.materials.orphan_row": "%s › 材質 %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › 材質 %s · %s",
+  "bbs_photon.materials.pick_texture": "選擇紋理",
+  "bbs_photon.materials.textures": "紋理"
 }

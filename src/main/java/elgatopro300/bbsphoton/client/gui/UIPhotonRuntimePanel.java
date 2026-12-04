@@ -132,7 +132,12 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
 
     protected void choose(String title, List<String> choices, Consumer<String> callback)
     {
-        UIListOverlayPanel panel = new UIListOverlayPanel(key(title), callback);
+        this.choose(key(title), choices, callback);
+    }
+
+    protected void choose(IKey title, List<String> choices, Consumer<String> callback)
+    {
+        UIListOverlayPanel panel = new UIListOverlayPanel(title, callback);
         panel.addValues(choices);
         UIOverlay.addOverlay(this.getContext(), panel, 0.65F, 0.75F);
     }

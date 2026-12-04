@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "desteklenmeyen değer türü",
   "bbs_photon.materials.orphans": "Sahipsiz girdiler",
   "bbs_photon.materials.orphans_help": "Bu girdiler artık efektin hiçbir değişkeniyle eşleşmiyor. Birini kaldırmak, ondan sonraki girdilerin anahtar karelerini kaydırır.",
-  "bbs_photon.materials.orphan_row": "%s › malzeme %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › malzeme %s · %s",
+  "bbs_photon.materials.pick_texture": "Doku seç",
+  "bbs_photon.materials.textures": "Dokular"
 }

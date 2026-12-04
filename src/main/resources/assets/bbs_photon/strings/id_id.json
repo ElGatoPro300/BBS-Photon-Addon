@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "jenis nilai tidak didukung",
   "bbs_photon.materials.orphans": "Entri yatim",
   "bbs_photon.materials.orphans_help": "Entri ini tidak lagi cocok dengan variabel efek mana pun. Menghapus satu entri menggeser keyframe entri sesudahnya.",
-  "bbs_photon.materials.orphan_row": "%s › material %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › material %s · %s",
+  "bbs_photon.materials.pick_texture": "Pilih tekstur",
+  "bbs_photon.materials.textures": "Tekstur"
 }

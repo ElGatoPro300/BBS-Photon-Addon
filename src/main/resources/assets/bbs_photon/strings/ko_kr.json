@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "지원하지 않는 값 유형",
   "bbs_photon.materials.orphans": "고아 항목",
   "bbs_photon.materials.orphans_help": "이 항목들은 더 이상 이펙트의 어떤 변수와도 일치하지 않습니다. 항목 하나를 제거하면 그 뒤 항목들의 키프레임이 이동합니다.",
-  "bbs_photon.materials.orphan_row": "%s › 재질 %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › 재질 %s · %s",
+  "bbs_photon.materials.pick_texture": "텍스처 선택",
+  "bbs_photon.materials.textures": "텍스처"
 }

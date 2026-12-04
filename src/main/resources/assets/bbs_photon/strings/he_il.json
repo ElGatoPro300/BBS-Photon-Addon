@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "סוג ערך שאינו נתמך",
   "bbs_photon.materials.orphans": "רשומות יתומות",
   "bbs_photon.materials.orphans_help": "הרשומות האלה כבר לא תואמות אף משתנה של האפקט. מחיקת אחת מהן מזיזה את פריימי המפתח של הרשומות שאחריה.",
-  "bbs_photon.materials.orphan_row": "%s › חומר %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › חומר %s · %s",
+  "bbs_photon.materials.pick_texture": "בחירת טקסטורה",
+  "bbs_photon.materials.textures": "טקסטורות"
 }

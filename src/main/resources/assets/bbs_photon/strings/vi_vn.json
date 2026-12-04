@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "loại giá trị không được hỗ trợ",
   "bbs_photon.materials.orphans": "Mục mồ côi",
   "bbs_photon.materials.orphans_help": "Các mục này không còn khớp với biến nào của hiệu ứng. Xóa một mục sẽ dịch chuyển keyframe của các mục phía sau.",
-  "bbs_photon.materials.orphan_row": "%s › vật liệu %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › vật liệu %s · %s",
+  "bbs_photon.materials.pick_texture": "Chọn kết cấu",
+  "bbs_photon.materials.textures": "Kết cấu"
 }

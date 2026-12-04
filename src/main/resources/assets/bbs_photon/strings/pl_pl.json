@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "nieobsługiwany typ wartości",
   "bbs_photon.materials.orphans": "Osierocone wpisy",
   "bbs_photon.materials.orphans_help": "Te wpisy nie odpowiadają już żadnej zmiennej efektu. Usunięcie wpisu przesuwa klatki kluczowe kolejnych wpisów.",
-  "bbs_photon.materials.orphan_row": "%s › materiał %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › materiał %s · %s",
+  "bbs_photon.materials.pick_texture": "Wybierz teksturę",
+  "bbs_photon.materials.textures": "Tekstury"
 }

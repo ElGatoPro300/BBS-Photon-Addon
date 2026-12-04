@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "nicht unterstützter Werttyp",
   "bbs_photon.materials.orphans": "Verwaiste Einträge",
   "bbs_photon.materials.orphans_help": "Diese Einträge passen zu keiner Variable des Effekts mehr. Das Entfernen eines Eintrags verschiebt die Keyframes der nachfolgenden Einträge.",
-  "bbs_photon.materials.orphan_row": "%s › Material %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › Material %s · %s",
+  "bbs_photon.materials.pick_texture": "Textur auswählen",
+  "bbs_photon.materials.textures": "Texturen"
 }

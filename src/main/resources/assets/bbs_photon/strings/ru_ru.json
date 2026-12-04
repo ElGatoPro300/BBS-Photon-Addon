@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "неподдерживаемый тип значения",
   "bbs_photon.materials.orphans": "Потерянные записи",
   "bbs_photon.materials.orphans_help": "Эти записи больше не соответствуют ни одной переменной эффекта. Удаление записи сдвигает ключевые кадры следующих за ней записей.",
-  "bbs_photon.materials.orphan_row": "%s › материал %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › материал %s · %s",
+  "bbs_photon.materials.pick_texture": "Выбрать текстуру",
+  "bbs_photon.materials.textures": "Текстуры"
 }

@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "نوع قيمة غير مدعوم",
   "bbs_photon.materials.orphans": "إدخالات يتيمة",
   "bbs_photon.materials.orphans_help": "لم تعد هذه الإدخالات تطابق أي متغير في التأثير. حذف أحدها يزيح الإطارات المفتاحية للإدخالات التي تليه.",
-  "bbs_photon.materials.orphan_row": "%s › المادة %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › المادة %s · %s",
+  "bbs_photon.materials.pick_texture": "اختيار خامة",
+  "bbs_photon.materials.textures": "الخامات"
 }

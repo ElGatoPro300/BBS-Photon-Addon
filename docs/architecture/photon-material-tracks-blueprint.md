@@ -1,6 +1,6 @@
 # Photon material tracks — blueprint (roadmap line L2)
 
-> **Status:** blueprint, **signed off as written (2026-12-04)**. **P0 ✅** (read-only findings, section 7; decisions amended), **P1 ✅** (domain, section 8), **P2 ✅** (catalog, section 8), **P3 ✅** (runtime, section 8), **P4 ✅** (editor panel, section 8), **P5 ✅** (timeline, section 8). Written against `master` at `4460c4f` (2026-11-23).
+> **Status:** blueprint, **signed off as written (2026-12-04)**. **P0 ✅** (read-only findings, section 7; decisions amended), **P1 ✅** (domain, section 8), **P2 ✅** (catalog, section 8), **P3 ✅** (runtime, section 8), **P4 ✅** (editor panel, section 8), **P5 ✅** (timeline, section 8), **P6 ✅** (textures and HDR colours, section 8). Written against `master` at `4460c4f` (2026-11-23).
 > **Goal:** every editable variable of every material of a Photon effect becomes a keyed track of the Photon form, grouped by material, with live preview in films — like the material inspector of the Photon editor, but driven by the film.
 > **Related:** [photon-runtime-features.md](photon-runtime-features.md) (Stage 1 parameters, Stage 2 film clock), [ui-photon-editor.md](ui-photon-editor.md), and in BBS CML 3.0 the roadmap [shaders-and-photon-roadmap.md](https://github.com/ElGatoPro300/BBS-CML-3.0/blob/master/docs/plans/shaders-and-photon-roadmap.md) (line L2) and the research [shader-modifiers-research.md](https://github.com/ElGatoPro300/BBS-CML-3.0/blob/master/docs/architecture/shader-modifiers-research.md). Photon is studied for its architecture and public API only; no code is copied.
 > **Pinned versions (addon `gradle/minecraft-targets.json`):** Photon `mc1.21.1-2.2.8`, LDLib2 `2.2.42`, KilaGraph `21.1.0.15` on 1.21.1; Photon `26.1.2.3` on 26.1.2. Everything below was read against Photon **2.2.8** (commit `08a7a86`).
@@ -80,7 +80,7 @@ One phase per request; each compiles and keeps existing forms, films and tracks 
 | **P3** ✅ | High | `PhotonRuntimeMaterials`: per-instance copies (with library references unwrapped), slot override, apply on change, restore, diagnostics, hooked into `PhotonRuntimeController`; graph and texture / sprite writers; the material decorator with film time (M-D9). | An enabled entry changes one instance only and disabling it restores the authored look |
 | **P4** ✅ | Medium | Sync on effect change and the Materials section of the editor (values, enable, reset, orphans). | Choosing an effect lists its materials; editing a value previews live |
 | **P5** ✅ | Medium | Timeline: one flat group per material (M-D7), per-kind track filtering, labels. | Keyed variables appear grouped by material in films |
-| **P6** | Medium | Textures and HDR colours: keyed texture string (stepped) with a picker of Photon texture locations; HDR colour as colour + intensity. | A texture swap and an HDR pulse can be keyed |
+| **P6** ✅ | Medium | Textures and HDR colours: keyed texture string (stepped) with a picker of Photon texture locations; HDR colour as colour + intensity. | A texture swap and an HDR pulse can be keyed |
 | **P7** | Medium | Custom shader materials through the decorator (M-D9): describer from the shader's float / vec uniforms (engine names excluded), values written after `begin()`. | Their float / vec uniforms are keyable |
 | **P8** | Medium-high | Kila materials: a curated set of fields (alpha, intensity, colours, dissolve, fresnel, distortion strengths, offsets), by the NBT route. Optional. | The curated Kila values are keyable, or the phase is dropped |
 | **P9** | Low | Closure: update `photon-runtime-features.md`, `ui-photon-editor.md` and the README, translations in every bundled language, the in-game checklist. | Docs and checklist complete |
@@ -176,4 +176,13 @@ Read against Photon 2.2.8 (`08a7a86`), KilaGraph `1.21` branch, LDLib2 `1.21` br
 - **Tracks:** titled "*variable* · *component*" (Override enabled, Value / X, Y, Z, W, colour, intensity, texture), ordered by entry and then by the entry's enable flag and its components. Per-kind filtering needs nothing here: typed entries only hold the Values of their kind, and the identity fields are invisible.
 - **Lookup:** the entry of a track is found through the Value's parents, so tracks of a Photon form inside a body part work too.
 - **Builds:** CML 1.21.1, CML 26.1.2, FS 2.7 and BBS 2.5 compile. Seeing the groups needs a film with keyed material entries; add to the in-game checklist: "keyed material variables appear in one group per material, titled with the object and the material, with one track per component".
+
+### P6 — textures and HDR colours (2026-12-04)
+
+- **Most of it was already in place:** texture variables are a `ValueString`, keyed with the host's string factory (stepped, no new factory); HDR colours are an ARGB colour plus an intensity, described (P2), written (P3) and edited (P4) as such.
+- **Texture picker:** a "Choose texture" button under each texture variable opens the host's searchable list with every `.png` under `textures/` in the loaded resources (mods, resource packs, LDLib2's asset folder where Photon's textures live), as `namespace:textures/...png`, the form texture and shader graph materials store. Choosing one writes the location and enables the entry. `PhotonTextureCatalog` (main) delegates to the platform adapter `NativePhotonTextures` (`ResourceLocation` on 1.21.1, `Identifier` on 26.1.2).
+- **Sprites** keep the text box only: a sprite material names a sprite of an atlas, not a texture file.
+- **Panel:** the runtime panel's `choose` gained an `IKey` title overload, so the Materials panel titles its list with its own key.
+- **Strings:** 2 keys (`pick_texture`, `textures`) in all 22 bundled languages.
+- **Builds:** CML 1.21.1, CML 26.1.2, FS 2.7 and BBS 2.5 compile. In-game checklist addition: "choosing a texture swaps it live; keying two textures in a film switches between them at the key, without blending".
 

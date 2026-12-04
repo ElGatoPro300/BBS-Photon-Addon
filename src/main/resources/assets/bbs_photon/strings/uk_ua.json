@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "непідтримуваний тип значення",
   "bbs_photon.materials.orphans": "Втрачені записи",
   "bbs_photon.materials.orphans_help": "Ці записи більше не відповідають жодній змінній ефекту. Видалення запису зсуває ключові кадри наступних записів.",
-  "bbs_photon.materials.orphan_row": "%s › матеріал %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › матеріал %s · %s",
+  "bbs_photon.materials.pick_texture": "Вибрати текстуру",
+  "bbs_photon.materials.textures": "Текстури"
 }

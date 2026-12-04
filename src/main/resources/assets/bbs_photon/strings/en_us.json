@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "unsupported value type",
   "bbs_photon.materials.orphans": "Orphaned entries",
   "bbs_photon.materials.orphans_help": "These entries no longer match a variable of the effect. Removing one moves the keyframes of the entries after it.",
-  "bbs_photon.materials.orphan_row": "%s › material %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › material %s · %s",
+  "bbs_photon.materials.pick_texture": "Choose texture",
+  "bbs_photon.materials.textures": "Textures"
 }

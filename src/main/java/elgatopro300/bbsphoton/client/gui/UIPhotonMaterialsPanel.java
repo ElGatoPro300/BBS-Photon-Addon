@@ -22,6 +22,7 @@ import java.util.Map;
 
 import elgatopro300.bbsphoton.client.render.photon.PhotonMaterialCatalog;
 import elgatopro300.bbsphoton.client.render.photon.PhotonMaterialSnapshot;
+import elgatopro300.bbsphoton.client.render.photon.PhotonTextureCatalog;
 import elgatopro300.bbsphoton.forms.PhotonMaterialDescriptor;
 import elgatopro300.bbsphoton.forms.PhotonMaterialEntry;
 import elgatopro300.bbsphoton.forms.PhotonMaterialKey;
@@ -110,7 +111,7 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
 
         enabled.tooltip(key("enabled"));
         fields.add(enabled);
-        this.editors(fields, entry, enable);
+        this.editors(fields, entry, descriptor, enable);
         fields.add(new UIButton(materialKey("reset"), button ->
         {
             entry.setValue(descriptor.authored());
@@ -120,7 +121,7 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
     }
 
     /** The editors of an entry's typed Values; any edit enables the entry. */
-    private void editors(UIElement fields, PhotonMaterialEntry entry, Runnable enable)
+    private void editors(UIElement fields, PhotonMaterialEntry entry, PhotonMaterialDescriptor descriptor, Runnable enable)
     {
         List<BaseValue> components = entry.getComponents();
 
@@ -157,6 +158,18 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
 
                 control.setText(text.get());
                 fields.add(UI.label(materialKey("texture")), control);
+
+                /* A sprite names a sprite of an atlas, not a texture file, so it keeps the text box only */
+                if (!"sprite".equals(descriptor.materialType()))
+                {
+                    fields.add(new UIButton(materialKey("pick_texture"), button -> this.choose(materialKey("textures"),
+                        PhotonTextureCatalog.list(), location ->
+                        {
+                            text.set(location);
+                            enable.run();
+                            control.setText(location);
+                        })));
+                }
             }
             else if (component instanceof BaseValueNumber<?> number)
             {

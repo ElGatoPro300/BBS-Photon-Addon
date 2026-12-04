@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "type de valeur non pris en charge",
   "bbs_photon.materials.orphans": "Entrées orphelines",
   "bbs_photon.materials.orphans_help": "Ces entrées ne correspondent plus à aucune variable de l’effet. En supprimer une décale les images clés des entrées suivantes.",
-  "bbs_photon.materials.orphan_row": "%s › matériau %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › matériau %s · %s",
+  "bbs_photon.materials.pick_texture": "Choisir une texture",
+  "bbs_photon.materials.textures": "Textures"
 }

@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "غیر معاون قدر کی قسم",
   "bbs_photon.materials.orphans": "یتیم اندراجات",
   "bbs_photon.materials.orphans_help": "یہ اندراجات اب اثر کے کسی متغیر سے مطابقت نہیں رکھتے۔ کسی ایک کو ہٹانے سے اس کے بعد والے اندراجات کے کلیدی فریم کھسک جاتے ہیں۔",
-  "bbs_photon.materials.orphan_row": "%s › مادہ %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › مادہ %s · %s",
+  "bbs_photon.materials.pick_texture": "ٹیکسچر منتخب کریں",
+  "bbs_photon.materials.textures": "ٹیکسچرز"
 }

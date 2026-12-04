@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "tipo de valor no compatible",
   "bbs_photon.materials.orphans": "Entradas huérfanas",
   "bbs_photon.materials.orphans_help": "Estas entradas ya no corresponden a ninguna variable del efecto. Eliminar una desplaza los keyframes de las entradas posteriores.",
-  "bbs_photon.materials.orphan_row": "%s › material %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › material %s · %s",
+  "bbs_photon.materials.pick_texture": "Elegir textura",
+  "bbs_photon.materials.textures": "Texturas"
 }

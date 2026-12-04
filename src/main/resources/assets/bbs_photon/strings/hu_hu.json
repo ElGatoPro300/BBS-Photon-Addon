@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "nem támogatott értéktípus",
   "bbs_photon.materials.orphans": "Árva bejegyzések",
   "bbs_photon.materials.orphans_help": "Ezek a bejegyzések már nem felelnek meg az effekt egyik változójának sem. Egy bejegyzés eltávolítása eltolja az utána következő bejegyzések kulcskockáit.",
-  "bbs_photon.materials.orphan_row": "%s › %s. anyag · %s"
+  "bbs_photon.materials.orphan_row": "%s › %s. anyag · %s",
+  "bbs_photon.materials.pick_texture": "Textúra kiválasztása",
+  "bbs_photon.materials.textures": "Textúrák"
 }

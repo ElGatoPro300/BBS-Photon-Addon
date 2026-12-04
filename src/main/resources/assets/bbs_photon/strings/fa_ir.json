@@ -60,5 +60,7 @@
   "bbs_photon.materials.reason.value_type": "نوع مقدار پشتیبانی نمی‌شود",
   "bbs_photon.materials.orphans": "ورودی‌های بی‌صاحب",
   "bbs_photon.materials.orphans_help": "این ورودی‌ها دیگر با هیچ متغیری از جلوه مطابقت ندارند. حذف یکی از آن‌ها فریم‌های کلیدی ورودی‌های بعدی را جابه‌جا می‌کند.",
-  "bbs_photon.materials.orphan_row": "%s › ماده %s · %s"
+  "bbs_photon.materials.orphan_row": "%s › ماده %s · %s",
+  "bbs_photon.materials.pick_texture": "انتخاب بافت",
+  "bbs_photon.materials.textures": "بافت‌ها"
 }
