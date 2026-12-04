@@ -23,6 +23,7 @@ public class PhotonForm extends Form
     public final ValueString postEffect = new ValueString("photon_post_effect", "");
     public final ValueFloat postWeight = new ValueFloat("photon_post_weight", 1F, 0F, 1F);
     public final PhotonValueList<PhotonBinding> postParameters = new PhotonValueList<>("photon_post_parameters", PhotonBinding::new);
+    public final PhotonValueList<PhotonMaterialEntry> materials = new PhotonValueList<>("photon_materials", PhotonMaterialEntry::new);
 
     public PhotonForm()
     {
@@ -43,5 +44,6 @@ public class PhotonForm extends Form
         this.add(this.postEffect);
         this.add(this.postWeight);
         this.add(this.postParameters);
+        this.add(this.materials);
     }
 }

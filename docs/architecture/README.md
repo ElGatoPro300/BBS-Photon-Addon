@@ -17,7 +17,7 @@ See [shared version adapters and build matrix](../multiversion.md) for the unifi
 | [photon-form.md](photon-form.md) | `PhotonForm` Values, persistence, film tracks |
 | [photon-renderer.md](photon-renderer.md) | FX lifecycle, pause/scrub, cleanup, Iris notes, known debt |
 | [photon-runtime-features.md](photon-runtime-features.md) | Animated parameters, film clock/seeds, lights/fog, object anchors, signal API and isolated post effects |
-| [photon-material-tracks-blueprint.md](photon-material-tracks-blueprint.md) | **Blueprint, signed off:** keyed tracks for every editable variable of every material of an effect, grouped by material, applied per instance (phases P0–P9; P0 ✅) |
+| [photon-material-tracks-blueprint.md](photon-material-tracks-blueprint.md) | **Blueprint, signed off:** keyed tracks for every editable variable of every material of an effect, grouped by material, applied per instance (phases P0–P9; P0–P1 ✅) |
 | [bbs-addon-hooks.md](bbs-addon-hooks.md) | `BBSAddon` / `BBSClientAddon` registration and client wiring |
 | [ui-photon-editor.md](ui-photon-editor.md) | Form editor panel, effect picker, `photon_fx` keyframe UI |
 | [photon2-compat-plan.md](photon2-compat-plan.md) | Roadmap to Photon **`2.2.7`** + **`.fxpack`** support on NeoForge 1.21.1 |
