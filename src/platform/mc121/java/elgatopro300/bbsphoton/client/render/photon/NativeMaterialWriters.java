@@ -103,9 +103,9 @@ final class NativeMaterialWriters
 
     private static void writeTexture(TextureMaterial copy, TextureMaterial raw, Map<String, PhotonMaterialValue> values)
     {
-        PhotonMaterialValue texture = values.get(NativeTextureMaterials.VARIABLE_TEXTURE);
-        PhotonMaterialValue color = values.get(NativeTextureMaterials.VARIABLE_HDR);
-        PhotonMaterialValue discard = values.get(NativeTextureMaterials.VARIABLE_DISCARD);
+        PhotonMaterialValue texture = typed(values, NativeTextureMaterials.VARIABLE_TEXTURE, PhotonMaterialKind.TEXTURE);
+        PhotonMaterialValue color = typed(values, NativeTextureMaterials.VARIABLE_HDR, PhotonMaterialKind.HDR_COLOR);
+        PhotonMaterialValue discard = typed(values, NativeTextureMaterials.VARIABLE_DISCARD, PhotonMaterialKind.FLOAT);
         ResourceLocation location = texture == null ? null : ResourceLocation.tryParse(texture.text());
 
         copy.setTexture(location != null ? location : raw.getTexture());
@@ -115,10 +115,18 @@ final class NativeMaterialWriters
 
     private static void writeSprite(SpriteMaterial copy, SpriteMaterial raw, Map<String, PhotonMaterialValue> values)
     {
-        PhotonMaterialValue sprite = values.get(NativeTextureMaterials.VARIABLE_SPRITE);
+        PhotonMaterialValue sprite = typed(values, NativeTextureMaterials.VARIABLE_SPRITE, PhotonMaterialKind.TEXTURE);
         ResourceLocation location = sprite == null ? null : ResourceLocation.tryParse(sprite.text());
 
         copy.spriteLocation = location != null ? location : raw.spriteLocation;
+    }
+
+    /** The value of {@code name} when it has the expected kind; an entry left from another material type has not. */
+    private static PhotonMaterialValue typed(Map<String, PhotonMaterialValue> values, String name, PhotonMaterialKind kind)
+    {
+        PhotonMaterialValue value = values.get(name);
+
+        return value != null && value.kind() == kind ? value : null;
     }
 
     private static HDRColor hdr(PhotonMaterialValue value)

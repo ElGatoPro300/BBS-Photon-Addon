@@ -75,8 +75,13 @@ final class NativeCustomShaderMaterials
         return values;
     }
 
-    /** Write {@code values} on the uniforms of {@code shader} that exist and have a matching size. */
-    static void write(ShaderInstance shader, Map<String, PhotonMaterialValue> values)
+    /**
+     * Write {@code values} on the uniforms of {@code shader}. Only a value whose kind is the kind the
+     * material declares for that name ({@code shape}) is written: an entry left from an older version of the
+     * shader (a {@code vec3} that became a {@code float}, a float that became an int) would otherwise write
+     * past the uniform's buffer, or into the float buffer of an int uniform, which does not exist.
+     */
+    static void write(ShaderInstance shader, Map<String, PhotonMaterialValue> values, Map<String, PhotonMaterialValue> shape)
     {
         if (shader == null)
         {
@@ -85,9 +90,10 @@ final class NativeCustomShaderMaterials
 
         for (Map.Entry<String, PhotonMaterialValue> entry : values.entrySet())
         {
+            PhotonMaterialValue declared = shape.get(entry.getKey());
             Uniform uniform = shader.getUniform(entry.getKey());
 
-            if (uniform != null)
+            if (uniform != null && declared != null && declared.kind() == entry.getValue().kind())
             {
                 write(uniform, entry.getValue());
             }

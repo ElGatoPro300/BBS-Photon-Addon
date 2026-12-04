@@ -223,7 +223,15 @@ final class NativePhotonMaterialRuntime
                 slot.write(entry.getValue());
             }
 
-            if (changed || !this.renderer.materials.isOverridden())
+            if (this.slots.isEmpty())
+            {
+                /* Nothing could be copied (unknown material types): no list, so no override pass */
+                if (this.renderer.materials.isOverridden())
+                {
+                    this.renderer.materials.clear();
+                }
+            }
+            else if (changed || !this.renderer.materials.isOverridden())
             {
                 this.renderer.materials.set(new ArrayList<>(this.list));
             }
@@ -309,8 +317,8 @@ final class NativePhotonMaterialRuntime
         private void writeUniforms(ShaderInstance shader)
         {
             /* Authored values first, then the enabled ones over them; no allocation per draw */
-            NativeCustomShaderMaterials.write(shader, this.uniforms);
-            NativeCustomShaderMaterials.write(shader, this.applied);
+            NativeCustomShaderMaterials.write(shader, this.uniforms, this.uniforms);
+            NativeCustomShaderMaterials.write(shader, this.applied, this.uniforms);
         }
     }
 }

@@ -58,8 +58,6 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
         }
 
         PhotonMaterialSnapshot snapshot = PhotonMaterialCatalog.inspect(effect);
-        PhotonMaterialSync.Result result = PhotonMaterialSync.sync(this.form.materials, snapshot.descriptors());
-        Map<PhotonMaterialKey, PhotonMaterialEntry> entries = PhotonMaterialSync.index(this.form.materials.getList());
         UIButton sync = new UIButton(materialKey("sync"), button -> this.rebuild());
 
         sync.tooltip(materialKey("sync_help"));
@@ -67,8 +65,15 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
 
         if (snapshot.descriptors().isEmpty() && snapshot.unsupported().isEmpty())
         {
+            /* An effect that failed to load (or a target without a catalog) lists nothing: syncing then would
+             * turn every saved entry into an orphan the user could delete, so the entries are left alone */
             this.options.add(UI.label(materialKey("empty")));
+
+            return;
         }
+
+        PhotonMaterialSync.Result result = PhotonMaterialSync.sync(this.form.materials, snapshot.descriptors());
+        Map<PhotonMaterialKey, PhotonMaterialEntry> entries = PhotonMaterialSync.index(this.form.materials.getList());
 
         this.materials(snapshot.descriptors(), entries);
         this.unsupported(snapshot.unsupported());

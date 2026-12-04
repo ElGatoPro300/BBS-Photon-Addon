@@ -9,6 +9,7 @@ Client UI that edits `PhotonForm` Values and customizes film keyframe editing fo
 | `UIPhotonForm` | `UIForm<PhotonForm>` — registers default panel + standard form panels |
 | `UIPhotonFormPanel` | Effect picker button + paused toggle bound to Values |
 | `UIPhotonRuntimePanel` | Foldable parameter, playback/signal, anchor and post-effect controls |
+| `UIPhotonMaterialsPanel` | Materials tab: every editable variable of every material of the effect, one section per material slot ([material tracks blueprint](photon-material-tracks-blueprint.md)) |
 | `UIPhotonFxKeyframeFactory` | Keyframe editor widget for `photon_fx` string tracks |
 
 ## Form panel behavior
@@ -32,6 +33,14 @@ Verified in the NeoForge development client: all five tabs construct and display
 Effect ids remain the same `namespace:path` strings stored in `photon_fx`; `.fxpack` simply mounts more `assets/<namespace>/fx/<path>.fx` resources into Photon.
 
 Do not start Photon runtimes from the panel. Preview rendering goes through `PhotonFormRenderer.renderInUI`.
+
+## Materials panel
+
+- Extends `UIPhotonRuntimePanel` (whose build step and helpers are `protected`) and uses CML's material icon.
+- Opening it syncs the effect's material catalog into `form.materials` (append-only; entries are never reordered or deleted by the sync, since keyed tracks address them by index). When the catalog lists nothing (an effect that failed to load, or the 26.1.2 target), it does not sync and shows no orphans.
+- One section per material slot, titled "*object* › material *n* · *label*"; per variable an enable toggle named after the variable, the editors of its kind (numbers, vectors, ints, bools, ARGB colours, HDR colour plus intensity, texture text box with a "Choose texture" list for non-sprite materials) and "Reset to the authored value". Editing a value enables its entry.
+- Unsupported variables are listed with a localized reason; orphaned entries can be removed (with a warning that later keys move).
+- Strings: `bbs_photon.materials.*` in all bundled languages.
 
 ## Keyframe factory
 

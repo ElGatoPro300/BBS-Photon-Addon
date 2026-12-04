@@ -10,6 +10,8 @@ One source tree supports **NeoForge + Sinytra Connector** on Minecraft **1.21.1 
 
 The editor provides per-object animated parameters, film synchronization, seeds, anchors, signals and isolated post-effect previews. See [runtime controls](docs/architecture/photon-runtime-features.md) for behavior and limits.
 
+A Materials tab exposes every editable variable of the effect's materials (shader graphs, custom shaders, textures, sprites and Kila) as keyed tracks grouped by material, applied per instance and previewed live. See [material tracks](docs/architecture/photon-material-tracks-blueprint.md).
+
 ## Build
 
 Run the wrapper with **JDK 25**. It downloads the pinned **CML 3.0 beta 9** distribution from Modrinth automatically:

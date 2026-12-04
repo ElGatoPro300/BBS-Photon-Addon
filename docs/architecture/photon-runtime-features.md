@@ -13,6 +13,10 @@ The Photon form editor adds four panels: **Parameters**, **Playback and signals*
 - Signals: enable local events in Playback, then open the diagnostic monitor for a snapshot of the latest 32 events, unresolved bindings and catch-up progress. Dispatch is local to the client and opt-in. No commands, network actions or configurable gameplay side effects are added.
 - Post processing: select a Photon render/fullscreen graph, weight and exposed scalar/vector/Boolean/integer parameters. World rendering submits once per frame to Photon. Preview rendering uses its own stack and a cropped color/depth target, applies only inside the current viewport, and restores framebuffer, viewport, shader/render flags, scissor and shader textures afterward. Closing playback releases its private target. Photon client configuration and Iris compatibility still govern world post-effect execution.
 
+## Material tracks
+
+Keyed tracks for the variables of an effect's materials (shader graph variables, custom shader uniforms, texture and sprite materials, a curated set of Kila values), grouped by material in the film timeline and applied per instance through each emitter's runtime material slot; the shared effect and the material library are never written. Overridden materials are drawn at the film time with film sync, or at the emitter's age otherwise. Design, phases and the in-game checklist: [photon-material-tracks-blueprint.md](photon-material-tracks-blueprint.md). Runtime ownership: `PhotonRuntimeMaterials`, applied by `PhotonRuntimeController` right after the parameters and cleared on restart and close.
+
 ## Client event API
 
 Client addons can subscribe to `elgatopro300.bbsphoton.client.api.PhotonSignalEvent` through the existing `BBSMod.events` bus (`@Subscribe`, or register/unregister their own listener through that bus). The event contains the source `PhotonForm`, effect ID, channel, name, master-clock time and a defensively copied `CompoundTag` payload. Keep consumers client-only; the form reference is the live source instance. Forward playback emits once at the authored signal crossing; catch-up does not replay events.

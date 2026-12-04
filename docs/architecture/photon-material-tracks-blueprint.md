@@ -1,6 +1,6 @@
 # Photon material tracks — blueprint (roadmap line L2)
 
-> **Status:** blueprint, **signed off as written (2026-12-04)**. **P0 ✅** (read-only findings, section 7; decisions amended), **P1 ✅** (domain, section 8), **P2 ✅** (catalog, section 8), **P3 ✅** (runtime, section 8), **P4 ✅** (editor panel, section 8), **P5 ✅** (timeline, section 8), **P6 ✅** (textures and HDR colours, section 8), **P7 ✅** (custom shader materials, section 8), **P8 ✅** (Kila materials, section 8). Written against `master` at `4460c4f` (2026-11-23).
+> **Status:** **complete (P0–P9 ✅), in-game verification pending** (section 9). Signed off as written (2026-12-04). **P0 ✅** (read-only findings, section 7; decisions amended), **P1 ✅** (domain, section 8), **P2 ✅** (catalog, section 8), **P3 ✅** (runtime, section 8), **P4 ✅** (editor panel, section 8), **P5 ✅** (timeline, section 8), **P6 ✅** (textures and HDR colours, section 8), **P7 ✅** (custom shader materials, section 8), **P8 ✅** (Kila materials, section 8), **P9 ✅** (closure and review, section 8). Written against `master` at `4460c4f` (2026-11-23).
 > **Goal:** every editable variable of every material of a Photon effect becomes a keyed track of the Photon form, grouped by material, with live preview in films — like the material inspector of the Photon editor, but driven by the film.
 > **Related:** [photon-runtime-features.md](photon-runtime-features.md) (Stage 1 parameters, Stage 2 film clock), [ui-photon-editor.md](ui-photon-editor.md), and in BBS CML 3.0 the roadmap [shaders-and-photon-roadmap.md](https://github.com/ElGatoPro300/BBS-CML-3.0/blob/master/docs/plans/shaders-and-photon-roadmap.md) (line L2) and the research [shader-modifiers-research.md](https://github.com/ElGatoPro300/BBS-CML-3.0/blob/master/docs/architecture/shader-modifiers-research.md). Photon is studied for its architecture and public API only; no code is copied.
 > **Pinned versions (addon `gradle/minecraft-targets.json`):** Photon `mc1.21.1-2.2.8`, LDLib2 `2.2.42`, KilaGraph `21.1.0.15` on 1.21.1; Photon `26.1.2.3` on 26.1.2. Everything below was read against Photon **2.2.8** (commit `08a7a86`).
@@ -83,7 +83,7 @@ One phase per request; each compiles and keeps existing forms, films and tracks 
 | **P6** ✅ | Medium | Textures and HDR colours: keyed texture string (stepped) with a picker of Photon texture locations; HDR colour as colour + intensity. | A texture swap and an HDR pulse can be keyed |
 | **P7** ✅ | Medium | Custom shader materials through the decorator (M-D9): describer from the shader's float / vec uniforms (engine names excluded), values written after `begin()`. | Their float / vec uniforms are keyable |
 | **P8** ✅ | Medium-high | Kila materials: a curated set of fields (alpha, intensity, colours, dissolve, fresnel, distortion strengths, offsets), by the NBT route. Optional. | The curated Kila values are keyable, or the phase is dropped |
-| **P9** | Low | Closure: update `photon-runtime-features.md`, `ui-photon-editor.md` and the README, translations in every bundled language, the in-game checklist. | Docs and checklist complete |
+| **P9** ✅ | Low | Closure: update `photon-runtime-features.md`, `ui-photon-editor.md` and the README, translations in every bundled language, the in-game checklist. | Docs and checklist complete |
 
 Rough size: about 9–10 phases (P7 and P8 are the uncertain ones).
 
@@ -203,4 +203,28 @@ Read against Photon 2.2.8 (`08a7a86`), KilaGraph `1.21` branch, LDLib2 `1.21` br
 - Kila copies are wrapped in the time decorator (M-D9), so their time-based effects (scroll, flow, flipbook by time) follow the film time with film sync.
 - Variable names are shown as identifiers (`dissolve.progress`), as graph and uniform names are.
 - **Builds:** CML 1.21.1, CML 26.1.2, FS 2.7 and BBS 2.5 compile. In-game checklist addition: "a Kila material with dissolve on lists `dissolve.progress`; keying it from 0 to 1 in a film dissolves only that instance".
+
+### P9 — closure and review (2026-12-04)
+
+- **Docs:** `photon-runtime-features.md` (a Material tracks section), `ui-photon-editor.md` (the Materials panel) and the README point here. Strings: 22 keys under `bbs_photon.materials.*` in all 22 bundled languages, placeholder counts checked.
+- **Review fixes:**
+  - **Crash risk (custom shaders):** an enabled entry left from an older version of a custom shader (a `vec3` uniform that became a `float`, a float that became an int) would call `Uniform.set` with more components than the uniform holds, or into the float buffer of an int uniform, which is null: an exception in the render. Values are now written only when their kind is the kind the material declares for that uniform.
+  - **Wrong values (texture, sprite):** an entry left from another material type in the same slot could feed a value of the wrong kind; the writers now take a value only with the expected kind.
+  - **Needless override pass:** an emitter whose enabled entries all point at slots the addon cannot copy got its material list replaced by an identical one, and so its own render pass; it now keeps the authored list.
+  - **Accidental orphans:** when the catalog lists nothing (an effect that failed to load, the 26.1.2 target), opening the panel no longer syncs, so saved entries are not shown as orphans the user could delete.
+- **Builds:** CML 1.21.1, CML 26.1.2, FS 2.7 and BBS 2.5 compile.
+
+## 9. In-game checklist
+
+Run in the NeoForge development client (CML), with Iris off, then repeat 1–6 with Iris on.
+
+1. A Photon form whose effect uses a shader graph material: the Materials tab lists its variables, one section per material slot; a texture material lists texture, HDR colour and discard threshold; a custom shader lists its float / vec uniforms; a Kila material lists its curated values (module values only while the module is on).
+2. Edit a float, a colour and an HDR colour: each entry enables itself and the effect changes live in the editor preview and in the world.
+3. "Choose texture" swaps a texture live; sprites only show the text box.
+4. Two forms with the same effect: editing one changes neither the other nor the effect in Photon's editor; a slot referencing a library material never changes the library material.
+5. Disable an entry, or use Reset: the authored look comes back (for every material type).
+6. In a film, key a variable, a texture (stepped) and a Kila `dissolve.progress` from 0 to 1; play, pause and scrub: the values follow the keys. With film sync on, a time-animated material freezes when paused and follows scrubbing; with it off it follows the emitter's age.
+7. The timeline shows one group per material, titled with the object and the material, with tracks named "*variable* · *component*".
+8. Change the form's effect: the old entries appear as orphans and can be removed; an effect that fails to load shows no orphans.
+9. FS 2.7 and BBS 2.5 hosts: the Materials tab opens and edits apply (the CML-only timeline grouping does not apply there).
 
