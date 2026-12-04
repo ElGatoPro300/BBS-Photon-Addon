@@ -1,6 +1,6 @@
 # Photon material tracks — blueprint (roadmap line L2)
 
-> **Status:** blueprint, **signed off as written (2026-12-04)**. **P0 ✅** (read-only findings, section 7; decisions amended), **P1 ✅** (domain, section 8), **P2 ✅** (catalog, section 8), **P3 ✅** (runtime, section 8), **P4 ✅** (editor panel, section 8), **P5 ✅** (timeline, section 8), **P6 ✅** (textures and HDR colours, section 8), **P7 ✅** (custom shader materials, section 8). Written against `master` at `4460c4f` (2026-11-23).
+> **Status:** blueprint, **signed off as written (2026-12-04)**. **P0 ✅** (read-only findings, section 7; decisions amended), **P1 ✅** (domain, section 8), **P2 ✅** (catalog, section 8), **P3 ✅** (runtime, section 8), **P4 ✅** (editor panel, section 8), **P5 ✅** (timeline, section 8), **P6 ✅** (textures and HDR colours, section 8), **P7 ✅** (custom shader materials, section 8), **P8 ✅** (Kila materials, section 8). Written against `master` at `4460c4f` (2026-11-23).
 > **Goal:** every editable variable of every material of a Photon effect becomes a keyed track of the Photon form, grouped by material, with live preview in films — like the material inspector of the Photon editor, but driven by the film.
 > **Related:** [photon-runtime-features.md](photon-runtime-features.md) (Stage 1 parameters, Stage 2 film clock), [ui-photon-editor.md](ui-photon-editor.md), and in BBS CML 3.0 the roadmap [shaders-and-photon-roadmap.md](https://github.com/ElGatoPro300/BBS-CML-3.0/blob/master/docs/plans/shaders-and-photon-roadmap.md) (line L2) and the research [shader-modifiers-research.md](https://github.com/ElGatoPro300/BBS-CML-3.0/blob/master/docs/architecture/shader-modifiers-research.md). Photon is studied for its architecture and public API only; no code is copied.
 > **Pinned versions (addon `gradle/minecraft-targets.json`):** Photon `mc1.21.1-2.2.8`, LDLib2 `2.2.42`, KilaGraph `21.1.0.15` on 1.21.1; Photon `26.1.2.3` on 26.1.2. Everything below was read against Photon **2.2.8** (commit `08a7a86`).
@@ -82,7 +82,7 @@ One phase per request; each compiles and keeps existing forms, films and tracks 
 | **P5** ✅ | Medium | Timeline: one flat group per material (M-D7), per-kind track filtering, labels. | Keyed variables appear grouped by material in films |
 | **P6** ✅ | Medium | Textures and HDR colours: keyed texture string (stepped) with a picker of Photon texture locations; HDR colour as colour + intensity. | A texture swap and an HDR pulse can be keyed |
 | **P7** ✅ | Medium | Custom shader materials through the decorator (M-D9): describer from the shader's float / vec uniforms (engine names excluded), values written after `begin()`. | Their float / vec uniforms are keyable |
-| **P8** | Medium-high | Kila materials: a curated set of fields (alpha, intensity, colours, dissolve, fresnel, distortion strengths, offsets), by the NBT route. Optional. | The curated Kila values are keyable, or the phase is dropped |
+| **P8** ✅ | Medium-high | Kila materials: a curated set of fields (alpha, intensity, colours, dissolve, fresnel, distortion strengths, offsets), by the NBT route. Optional. | The curated Kila values are keyable, or the phase is dropped |
 | **P9** | Low | Closure: update `photon-runtime-features.md`, `ui-photon-editor.md` and the README, translations in every bundled language, the in-game checklist. | Docs and checklist complete |
 
 Rough size: about 9–10 phases (P7 and P8 are the uncertain ones).
@@ -193,4 +193,14 @@ Read against Photon 2.2.8 (`08a7a86`), KilaGraph `1.21` branch, LDLib2 `1.21` br
 - **Why at the draw:** the material keeps its LDLib2 shader holder private, and its NBT route recompiles the program, so neither can carry per-frame values; the uniforms of the returned shader can, and nothing after `begin()` (the holder's dynamic uniforms are only Photon's own) overwrites them.
 - **Kila** is now the only material type reported as unsupported (P8).
 - **Builds:** CML 1.21.1, CML 26.1.2, FS 2.7 and BBS 2.5 compile. In-game checklist addition: "a custom shader material lists its float / vec uniforms; editing one changes only that instance; disabling it restores the authored value".
+
+### P8 — Kila materials (2026-12-04)
+
+- **Route changed from the plan (NBT) to direct fields:** Kila keeps its values in public fields and stages them as uniforms in every module's `apply()` at each draw, so `NativeKilaMaterials` writes the instance's copy directly; no NBT round trip and no recompilation. The copy shares Kila's compiled programs, since its layout is unchanged.
+- **Curated set** (`NativeKilaMaterials.FIELDS`), only values that change no program variant: `color`, `back_color` (double-sided only), `emission`, `alpha`, `intensity`, `alpha_clip`, `main.offset_u` / `offset_v`, `dissolve.progress` / `edge_width` / `softness` / `edge_color`, `fresnel.strength` / `power` / `color`, `distortion.strength`, `ramp.offset` / `intensity`, `vertex_offset.strength`, `screen_distortion.strength`. A module's variables are listed only while the module is on. Module switches, textures, modes and frame rates stay in Photon (they select program variants).
+- **Drivers:** a driven value (alpha, intensity, the strengths, progress...) exposes its base value; when Photon drives it from particle data, that is the value its scale applies to.
+- **Restoring** a disabled entry copies the original's value; HDR colours are copied as objects, so their float channels are not rounded through 8-bit ARGB.
+- Kila copies are wrapped in the time decorator (M-D9), so their time-based effects (scroll, flow, flipbook by time) follow the film time with film sync.
+- Variable names are shown as identifiers (`dissolve.progress`), as graph and uniform names are.
+- **Builds:** CML 1.21.1, CML 26.1.2, FS 2.7 and BBS 2.5 compile. In-game checklist addition: "a Kila material with dissolve on lists `dissolve.progress`; keying it from 0 to 1 in a film dissolves only that instance".
 

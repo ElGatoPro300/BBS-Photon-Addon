@@ -10,6 +10,7 @@ import com.lowdragmc.photon.client.gameobject.emitter.data.material.IMaterial;
 import com.lowdragmc.photon.client.gameobject.emitter.data.material.ShaderGraphMaterial;
 import com.lowdragmc.photon.client.gameobject.emitter.data.material.SpriteMaterial;
 import com.lowdragmc.photon.client.gameobject.emitter.data.material.TextureMaterial;
+import com.lowdragmc.photon.client.gameobject.emitter.data.material.kila.KilaMaterial;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.FloatTag;
@@ -36,7 +37,7 @@ final class NativeMaterialWriters
     static boolean writable(IMaterial material)
     {
         return material instanceof ShaderGraphMaterial || material instanceof TextureMaterial || material instanceof SpriteMaterial
-            || material instanceof CustomShaderMaterial;
+            || material instanceof CustomShaderMaterial || material instanceof KilaMaterial;
     }
 
     static void write(IMaterial copy, IMaterial raw, Map<String, PhotonMaterialValue> values)
@@ -52,6 +53,10 @@ final class NativeMaterialWriters
         else if (copy instanceof SpriteMaterial sprite && raw instanceof SpriteMaterial authored)
         {
             writeSprite(sprite, authored, values);
+        }
+        else if (copy instanceof KilaMaterial kila && raw instanceof KilaMaterial authored)
+        {
+            NativeKilaMaterials.write(kila, authored, values);
         }
         /* Custom shader values are written on the shader at each draw (NativeCustomShaderMaterials) */
     }

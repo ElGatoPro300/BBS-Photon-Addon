@@ -145,9 +145,13 @@ final class NativePhotonMaterials
         {
             NativeCustomShaderMaterials.describe(custom, slot.with(type, reference), sink);
         }
+        else if (material instanceof KilaMaterial kila)
+        {
+            NativeKilaMaterials.describe(kila, slot.with(type, reference), sink);
+        }
         else
         {
-            /* Kila materials (P8) and unknown types */
+            /* Material types the addon does not know */
             sink.unsupported(slot.with(type, reference), "", "material_type");
         }
     }
