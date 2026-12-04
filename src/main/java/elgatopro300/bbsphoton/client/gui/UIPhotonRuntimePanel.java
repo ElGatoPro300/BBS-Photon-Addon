@@ -51,7 +51,7 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
         this.section = section;
     }
 
-    private static IKey key(String key)
+    protected static IKey key(String key)
     {
         return L10n.lang("bbs_photon.runtime." + key);
     }
@@ -63,9 +63,16 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
         this.rebuild();
     }
 
-    private void rebuild()
+    protected void rebuild()
     {
         this.options.removeAll();
+        this.build();
+        this.resize();
+    }
+
+    /** Fill {@code options} with this panel's section; subclasses build their own. */
+    protected void build()
+    {
         switch (this.section)
         {
             case "playback" -> this.playback();
@@ -73,10 +80,9 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
             case "post" -> this.post();
             default -> this.bindings(this.form.parameters, false);
         }
-        this.resize();
     }
 
-    private UISection group(IKey title, String id)
+    protected UISection group(IKey title, String id)
     {
         UISection group = HostSections.create(title, "bbs_photon." + this.section + "." + id);
         this.options.add(group);
@@ -89,12 +95,12 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
         return this.group(title, id).fields;
     }
 
-    private void button(UIElement fields, String label, Runnable action)
+    protected void button(UIElement fields, String label, Runnable action)
     {
         fields.add(new UIButton(key(label), button -> action.run()));
     }
 
-    private void field(UIElement fields, String label, UIElement control)
+    protected void field(UIElement fields, String label, UIElement control)
     {
         fields.add(UI.label(key(label)), control);
     }
@@ -124,7 +130,7 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
         this.field(fields, label, control);
     }
 
-    private void choose(String title, List<String> choices, Consumer<String> callback)
+    protected void choose(String title, List<String> choices, Consumer<String> callback)
     {
         UIListOverlayPanel panel = new UIListOverlayPanel(key(title), callback);
         panel.addValues(choices);

@@ -1,6 +1,6 @@
 # Photon material tracks — blueprint (roadmap line L2)
 
-> **Status:** blueprint, **signed off as written (2026-12-04)**. **P0 ✅** (read-only findings, section 7; decisions amended), **P1 ✅** (domain, section 8), **P2 ✅** (catalog, section 8), **P3 ✅** (runtime, section 8). Written against `master` at `4460c4f` (2026-11-23).
+> **Status:** blueprint, **signed off as written (2026-12-04)**. **P0 ✅** (read-only findings, section 7; decisions amended), **P1 ✅** (domain, section 8), **P2 ✅** (catalog, section 8), **P3 ✅** (runtime, section 8), **P4 ✅** (editor panel, section 8). Written against `master` at `4460c4f` (2026-11-23).
 > **Goal:** every editable variable of every material of a Photon effect becomes a keyed track of the Photon form, grouped by material, with live preview in films — like the material inspector of the Photon editor, but driven by the film.
 > **Related:** [photon-runtime-features.md](photon-runtime-features.md) (Stage 1 parameters, Stage 2 film clock), [ui-photon-editor.md](ui-photon-editor.md), and in BBS CML 3.0 the roadmap [shaders-and-photon-roadmap.md](https://github.com/ElGatoPro300/BBS-CML-3.0/blob/master/docs/plans/shaders-and-photon-roadmap.md) (line L2) and the research [shader-modifiers-research.md](https://github.com/ElGatoPro300/BBS-CML-3.0/blob/master/docs/architecture/shader-modifiers-research.md). Photon is studied for its architecture and public API only; no code is copied.
 > **Pinned versions (addon `gradle/minecraft-targets.json`):** Photon `mc1.21.1-2.2.8`, LDLib2 `2.2.42`, KilaGraph `21.1.0.15` on 1.21.1; Photon `26.1.2.3` on 26.1.2. Everything below was read against Photon **2.2.8** (commit `08a7a86`).
@@ -78,7 +78,7 @@ One phase per request; each compiles and keeps existing forms, films and tracks 
 | **P1** ✅ | Medium | Domain: material entries (typed, M-D5), `PhotonForm.materials`, persistence and copy, identity and sync helpers. Nothing wired to Photon. | Old forms load unchanged; entries round-trip |
 | **P2** ✅ | Medium | `PhotonMaterialCatalog` with the graph and texture / sprite describers; unsupported kinds reported. | Every material of a test effect is listed with its variables |
 | **P3** ✅ | High | `PhotonRuntimeMaterials`: per-instance copies (with library references unwrapped), slot override, apply on change, restore, diagnostics, hooked into `PhotonRuntimeController`; graph and texture / sprite writers; the material decorator with film time (M-D9). | An enabled entry changes one instance only and disabling it restores the authored look |
-| **P4** | Medium | Sync on effect change and the Materials section of the editor (values, enable, reset, orphans). | Choosing an effect lists its materials; editing a value previews live |
+| **P4** ✅ | Medium | Sync on effect change and the Materials section of the editor (values, enable, reset, orphans). | Choosing an effect lists its materials; editing a value previews live |
 | **P5** | Medium | Timeline: one flat group per material (M-D7), per-kind track filtering, labels. | Keyed variables appear grouped by material in films |
 | **P6** | Medium | Textures and HDR colours: keyed texture string (stepped) with a picker of Photon texture locations; HDR colour as colour + intensity. | A texture swap and an HDR pulse can be keyed |
 | **P7** | Medium | Custom shader materials through the decorator (M-D9): describer from the shader's float / vec uniforms (engine names excluded), values written after `begin()`. | Their float / vec uniforms are keyable |
@@ -148,4 +148,24 @@ Read against Photon 2.2.8 (`08a7a86`), KilaGraph `1.21` branch, LDLib2 `1.21` br
 - **Film time (M-D9), adjusted:** writing `GameTime` on the shader after `begin()` does not work, because the draw's `setDefaultUniforms` sets it again from `RenderSystem`. The decorator sets the **render system's shader game time** in `begin()` (before the material builds its shader, so the graph's `kg_Time` follows it too) and restores it in `end()`; Photon calls both around each material draw (CPU and instanced paths). Without film sync the clock is the emitter's own age (`getAgeF()`). Texture copies stay undecorated (the `instanceof TextureMaterial` check), so texture materials keep the world clock; their shaders are not animated by time.
 - **Checks:** both targets compile (`compileJava` and `-Pmc=26.1.2`). Behaviour needs Photon and an enabled entry, which the panel of P4 provides; the in-game check of P3 happens with P4.
 - **Known limits:** a Photon resource reload while an instance holds copies keeps the old copies until the effect restarts; the graph writer reads the original's overrides once per changed value (fine for a few animated variables, to measure with many).
+
+### P4 — editor panel (2026-12-04)
+
+- **Materials panel** (`UIPhotonMaterialsPanel`, icon `MATERIAL`, registered after Parameters). It extends `UIPhotonRuntimePanel`, whose build step and helpers are now `protected` (no behaviour change for the existing sections), so the two panels share their controls.
+- **Sync on open:** building the panel (opening it, switching forms, or the "Sync materials" button) reads the catalog of the current effect and merges it into the entries; nothing is removed, so a changed effect leaves its old entries as orphans. With no effect chosen the panel says so.
+- **Layout:** one section per material slot, in catalog order, titled "*object* › material *n* · *label*" (a formatted key; the names are user data). Each variable has an enable toggle labelled with the variable's name, the editors of its kind (trackpads for numbers and vector components, integer trackpads for ints, a toggle for bools, an ARGB colour picker for colours, colour plus intensity for HDR colours, a text box for textures; the texture picker comes with P6), and "Reset to the authored value", which also disables the entry. **Editing any value enables the entry**, so the instance shows it at once.
+- **Unsupported** variables and material types are listed with a localized reason (gradient, curve, graph unavailable, material type, not exposed by Photon, value type). **Orphans** are listed with a remove button and a warning that removing one moves the keys of the entries after it.
+- **Strings:** 20 keys under `bbs_photon.materials.*` in all 22 bundled languages; placeholder counts checked against English.
+- **Builds:** CML 1.21.1, CML 26.1.2, FS 2.7 and BBS 2.5 compile. On 26.1.2 the catalog is empty, so the panel shows "no editable material variables".
+
+#### In-game checklist (P3 + P4)
+
+1. Open a Photon form with an effect that uses a shader graph material: the Materials panel lists its variables, grouped by material; a texture material lists texture, HDR colour and discard threshold.
+2. Edit a float or colour variable: the entry enables itself and the effect changes live in the editor preview and in the world.
+3. Two forms with the same effect: editing one does not change the other, nor the effect in Photon's editor.
+4. Disable the entry, or use Reset: the effect goes back to its authored look.
+5. Key a variable in a film; play, pause and scrub: the value follows the keys. With film sync on, a time-animated graph material freezes when paused and follows scrubbing; with it off, it follows the emitter's age.
+6. A slot that references a library material: editing the instance never changes the library material (check another effect that uses it).
+7. Change the form's effect: the old entries appear as orphans; removing one works.
+8. Repeat 1–5 with Iris on.
 

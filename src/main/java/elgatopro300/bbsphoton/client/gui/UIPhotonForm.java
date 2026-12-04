@@ -15,6 +15,7 @@ public class UIPhotonForm extends UIForm<PhotonForm>
         this.defaultPanel = new UIPhotonFormPanel(this);
         this.registerPanel(this.defaultPanel, L10n.lang("bbs_photon.ui.panel_title"), Icons.PARTICLE);
         this.registerPanel(new UIPhotonRuntimePanel(this, "parameters"), L10n.lang("bbs_photon.runtime.parameters"), Icons.GEAR);
+        this.registerPanel(new UIPhotonMaterialsPanel(this), L10n.lang("bbs_photon.materials.title"), Icons.MATERIAL);
         this.registerPanel(new UIPhotonRuntimePanel(this, "playback"), L10n.lang("bbs_photon.runtime.playback"), Icons.PLAY);
         this.registerPanel(new UIPhotonRuntimePanel(this, "anchors"), L10n.lang("bbs_photon.runtime.anchors"), Icons.LINK);
         this.registerPanel(new UIPhotonRuntimePanel(this, "post"), L10n.lang("bbs_photon.runtime.post"), Icons.FILTER);
