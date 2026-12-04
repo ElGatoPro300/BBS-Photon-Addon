@@ -109,7 +109,14 @@ final class NativeMaterialWriters
         ResourceLocation location = texture == null ? null : ResourceLocation.tryParse(texture.text());
 
         copy.setTexture(location != null ? location : raw.getTexture());
-        copy.setHdr(color != null ? hdr(color) : raw.getHdr().copy());
+        if (color != null)
+        {
+            copy.setHdr(hdr(color));
+        }
+        else if (raw.getHdr() != null)
+        {
+            copy.setHdr(raw.getHdr().copy());
+        }
         copy.setDiscardThreshold(discard != null ? (float) discard.number(0) : raw.getDiscardThreshold());
     }
 

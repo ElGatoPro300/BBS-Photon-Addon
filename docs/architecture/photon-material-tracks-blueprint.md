@@ -212,6 +212,8 @@ Read against Photon 2.2.8 (`08a7a86`), KilaGraph `1.21` branch, LDLib2 `1.21` br
   - **Wrong values (texture, sprite):** an entry left from another material type in the same slot could feed a value of the wrong kind; the writers now take a value only with the expected kind.
   - **Needless override pass:** an emitter whose enabled entries all point at slots the addon cannot copy got its material list replaced by an identical one, and so its own render pass; it now keeps the authored list.
   - **Accidental orphans:** when the catalog lists nothing (an effect that failed to load, the 26.1.2 target), opening the panel no longer syncs, so saved entries are not shown as orphans the user could delete.
+  - **Null HDR colour (texture):** the texture writer restored the original HDR colour without the null check the catalog has; it now leaves it alone when the original has none.
+  - **Paused form with film sync:** the particles freeze (the simulation target stops) but the material time kept following the film tick; it now uses the frozen target too, so materials freeze with the particles.
 - **Builds:** CML 1.21.1, CML 26.1.2, FS 2.7 and BBS 2.5 compile.
 
 ## 9. In-game checklist

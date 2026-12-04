@@ -134,8 +134,10 @@ public final class PhotonRuntimeController
         runtime.timelinePlayer.setAudioDispatch(!catchingUp && !paused && !controlled);
         this.beforeEvaluation();
         this.afterEvaluation();
-        /* Materials are drawn at the film time when film sync drives the effect, else at each emitter's age */
-        this.materials.apply(runtime, this.form.materials.getList(), controlled ? tick * speed + offset : Float.NaN);
+        /* Materials are drawn at the film time when film sync drives the effect (frozen with it while the
+         * form is paused, like the particles), else at each emitter's age */
+        float materialTicks = !controlled ? Float.NaN : this.form.paused.get() ? (float) this.targetTicks : tick * speed + offset;
+        this.materials.apply(runtime, this.form.materials.getList(), materialTicks);
         this.postEffects.render(this.form, runtime, context);
         this.sampledBefore = true;
     }
