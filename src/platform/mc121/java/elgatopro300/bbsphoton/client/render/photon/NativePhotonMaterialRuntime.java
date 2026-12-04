@@ -15,10 +15,12 @@ import com.lowdragmc.photon.client.gameobject.emitter.aratrail.AraTrailEmitter;
 import com.lowdragmc.photon.client.gameobject.emitter.beam.BeamEmitter;
 import com.lowdragmc.photon.client.gameobject.emitter.data.MaterialSetting;
 import com.lowdragmc.photon.client.gameobject.emitter.data.RendererSetting;
+import com.lowdragmc.photon.client.gameobject.emitter.data.material.CustomShaderMaterial;
 import com.lowdragmc.photon.client.gameobject.emitter.data.material.IMaterial;
 import com.lowdragmc.photon.client.gameobject.emitter.data.material.TextureMaterial;
 import com.lowdragmc.photon.client.gameobject.emitter.particle.ParticleEmitter;
 import com.lowdragmc.photon.client.gameobject.emitter.trail.TrailEmitter;
+import net.minecraft.client.renderer.ShaderInstance;
 
 import elgatopro300.bbsphoton.forms.PhotonMaterialEntry;
 import elgatopro300.bbsphoton.forms.PhotonMaterialValue;
@@ -233,19 +235,24 @@ final class NativePhotonMaterialRuntime
         }
     }
 
-    /** One copied slot: the authored material, its writable copy, the slot wrapping it, the last values. */
+    /**
+     * One copied slot: the authored material, its writable copy, the slot wrapping it and the last values.
+     * A custom shader copy also keeps the authored uniform values, since its uniforms are written on the
+     * shader at each draw (the enabled values, the authored ones for the rest).
+     */
     private static final class SlotOverride
     {
         private final IMaterial raw;
         private final IMaterial copy;
-        private final MaterialSetting setting;
-        private Map<String, PhotonMaterialValue> applied;
+        private final Map<String, PhotonMaterialValue> uniforms;
+        private MaterialSetting setting;
+        private Map<String, PhotonMaterialValue> applied = Map.of();
 
-        private SlotOverride(IMaterial raw, IMaterial copy, MaterialSetting setting)
+        private SlotOverride(IMaterial raw, IMaterial copy)
         {
             this.raw = raw;
             this.copy = copy;
-            this.setting = setting;
+            this.uniforms = copy instanceof CustomShaderMaterial custom ? NativeCustomShaderMaterials.values(custom) : null;
         }
 
         static SlotOverride create(MaterialSetting authored, NativeTimedMaterial.Clock clock)
@@ -257,11 +264,15 @@ final class NativePhotonMaterialRuntime
                 return null;
             }
 
-            IMaterial copy = raw.copy();
+            /* A custom shader copy compiles its own program (once per instance) */
+            SlotOverride slot = new SlotOverride(raw, raw.copy());
             /* Photon checks instanceof TextureMaterial in one render path, so texture copies stay unwrapped */
-            IMaterial drawn = copy instanceof TextureMaterial ? copy : new NativeTimedMaterial(copy, clock);
+            IMaterial drawn = slot.copy instanceof TextureMaterial ? slot.copy
+                : new NativeTimedMaterial(slot.copy, clock, slot.uniforms == null ? null : slot::writeUniforms);
 
-            return new SlotOverride(raw, copy, copySetting(authored, drawn));
+            slot.setting = copySetting(authored, drawn);
+
+            return slot;
         }
 
         /** A new slot with the authored slot's render state and {@code material}. */
@@ -292,6 +303,14 @@ final class NativePhotonMaterialRuntime
 
             NativeMaterialWriters.write(this.copy, this.raw, values);
             this.applied = Map.copyOf(values);
+        }
+
+        /** Custom shaders: every editable uniform, at its enabled value or else its authored one. */
+        private void writeUniforms(ShaderInstance shader)
+        {
+            /* Authored values first, then the enabled ones over them; no allocation per draw */
+            NativeCustomShaderMaterials.write(shader, this.uniforms);
+            NativeCustomShaderMaterials.write(shader, this.applied);
         }
     }
 }

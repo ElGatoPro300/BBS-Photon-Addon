@@ -141,9 +141,13 @@ final class NativePhotonMaterials
         {
             NativeTextureMaterials.describeSprite(sprite, slot.with(type, reference), sink);
         }
+        else if (material instanceof CustomShaderMaterial custom)
+        {
+            NativeCustomShaderMaterials.describe(custom, slot.with(type, reference), sink);
+        }
         else
         {
-            /* Custom shader (P7) and Kila (P8) materials come in later phases */
+            /* Kila materials (P8) and unknown types */
             sink.unsupported(slot.with(type, reference), "", "material_type");
         }
     }

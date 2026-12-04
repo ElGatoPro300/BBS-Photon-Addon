@@ -5,6 +5,7 @@ import java.util.Map;
 import com.lowdragmc.kilagraph.rendertype.RenderTypeGraphTypes;
 import com.lowdragmc.lowdraglib2.Platform;
 import com.lowdragmc.lowdraglib2.math.HDRColor;
+import com.lowdragmc.photon.client.gameobject.emitter.data.material.CustomShaderMaterial;
 import com.lowdragmc.photon.client.gameobject.emitter.data.material.IMaterial;
 import com.lowdragmc.photon.client.gameobject.emitter.data.material.ShaderGraphMaterial;
 import com.lowdragmc.photon.client.gameobject.emitter.data.material.SpriteMaterial;
@@ -34,7 +35,8 @@ final class NativeMaterialWriters
     /** Whether the addon can write values onto this material type. */
     static boolean writable(IMaterial material)
     {
-        return material instanceof ShaderGraphMaterial || material instanceof TextureMaterial || material instanceof SpriteMaterial;
+        return material instanceof ShaderGraphMaterial || material instanceof TextureMaterial || material instanceof SpriteMaterial
+            || material instanceof CustomShaderMaterial;
     }
 
     static void write(IMaterial copy, IMaterial raw, Map<String, PhotonMaterialValue> values)
@@ -51,6 +53,7 @@ final class NativeMaterialWriters
         {
             writeSprite(sprite, authored, values);
         }
+        /* Custom shader values are written on the shader at each draw (NativeCustomShaderMaterials) */
     }
 
     /**

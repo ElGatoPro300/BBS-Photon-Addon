@@ -7,8 +7,11 @@ import com.lowdragmc.photon.client.gameobject.emitter.data.material.MaterialRend
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.ShaderInstance;
 
+import java.util.function.Consumer;
+
 /**
- * Runtime-only wrapper of a copied material that draws it at the instance's own time. In the world the
+ * Runtime-only wrapper of a copied material that draws it at the instance's own time, and optionally
+ * writes per-instance uniforms on the shader its material returns, right before the draw. In the world the
  * shaders' {@code GameTime} is the world clock (Photon sets it from the particle time only in its editor
  * scene), so material animation would keep running while a film is paused and ignore scrubbing. Between
  * {@link #begin} and {@link #end} (the material's draw) the shader game time is set from {@link Clock},
@@ -20,13 +23,21 @@ final class NativeTimedMaterial implements IMaterial
 
     private final IMaterial delegate;
     private final Clock clock;
+    private final Consumer<ShaderInstance> uniforms;
     private float previousGameTime;
     private boolean timed;
 
     NativeTimedMaterial(IMaterial delegate, Clock clock)
     {
+        this(delegate, clock, null);
+    }
+
+    /** @param uniforms writes the instance's uniforms on the material's shader after {@code begin()}, or null */
+    NativeTimedMaterial(IMaterial delegate, Clock clock, Consumer<ShaderInstance> uniforms)
+    {
         this.delegate = delegate;
         this.clock = clock;
+        this.uniforms = uniforms;
     }
 
     IMaterial delegate()
@@ -49,7 +60,14 @@ final class NativeTimedMaterial implements IMaterial
             RenderSystem.setShaderGameTime(whole, ticks - whole);
         }
 
-        return this.delegate.begin(context);
+        ShaderInstance shader = this.delegate.begin(context);
+
+        if (this.uniforms != null && shader != null)
+        {
+            this.uniforms.accept(shader);
+        }
+
+        return shader;
     }
 
     @Override
@@ -98,7 +116,7 @@ final class NativeTimedMaterial implements IMaterial
     @Override
     public IMaterial copy()
     {
-        return new NativeTimedMaterial(this.delegate.copy(), this.clock);
+        return new NativeTimedMaterial(this.delegate.copy(), this.clock, this.uniforms);
     }
 
     /** The time, in ticks, one instance's materials are drawn at; not finite to keep the world clock. */
