@@ -26,6 +26,7 @@ public final class PhotonRuntimeController
     private final PausableEntityEffectExecutor executor;
     private final PhotonForm form;
     private final PhotonRuntimeParameters parameters = new PhotonRuntimeParameters();
+    private final PhotonRuntimeMaterials materials = new PhotonRuntimeMaterials();
     private final PhotonObjectAnchors anchors = new PhotonObjectAnchors();
     private final PhotonPostEffects postEffects = new PhotonPostEffects();
     private final ArrayDeque<String> signals = new ArrayDeque<>();
@@ -133,6 +134,8 @@ public final class PhotonRuntimeController
         runtime.timelinePlayer.setAudioDispatch(!catchingUp && !paused && !controlled);
         this.beforeEvaluation();
         this.afterEvaluation();
+        /* Materials are drawn at the film time when film sync drives the effect, else at each emitter's age */
+        this.materials.apply(runtime, this.form.materials.getList(), controlled ? tick * speed + offset : Float.NaN);
         this.postEffects.render(this.form, runtime, context);
         this.sampledBefore = true;
     }
@@ -145,6 +148,7 @@ public final class PhotonRuntimeController
         Vector3f scale = previous == null ? null : new Vector3f(previous.root.transform().scale());
         this.parameters.restore();
         this.anchors.restore();
+        this.materials.clear();
         this.simulatedTicks = 0L;
         this.executor.restart();
         FXRuntime current = this.executor.getRuntime();
@@ -209,6 +213,7 @@ public final class PhotonRuntimeController
     public List<String> diagnostics()
     {
         List<String> result = new ArrayList<>(this.parameters.diagnostics());
+        result.addAll(this.materials.diagnostics());
         result.addAll(this.anchors.diagnostics());
         result.addAll(this.signals);
         result.add(this.simulatedTicks + " / " + this.targetTicks);
@@ -218,6 +223,7 @@ public final class PhotonRuntimeController
     public void close()
     {
         this.parameters.restore();
+        this.materials.clear();
         this.anchors.clear();
         this.signals.clear();
         this.postEffects.close();

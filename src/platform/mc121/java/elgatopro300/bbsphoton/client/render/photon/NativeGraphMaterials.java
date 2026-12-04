@@ -81,8 +81,35 @@ final class NativeGraphMaterials
         }
     }
 
+    /**
+     * The authored value of one variable: the material's override when it has one of the default's type,
+     * else the graph default; {@code null} when the graph or the variable is unavailable.
+     */
+    static Object authored(ShaderGraphMaterial material, String name)
+    {
+        ShaderGraphRuntime.Entry entry = ShaderGraphRuntime.get(material.getGraphPath());
+
+        if (entry == null || entry.getGraph() == null)
+        {
+            return null;
+        }
+
+        for (VariableDeclarationModelBase declaration : entry.getGraph().graphModel.getGraphVariableModels())
+        {
+            if (declaration != null && name.equals(declaration.getName()))
+            {
+                Object fallback = declaration.tryGetDefaultValue(declaration.getDataType()).result().orElse(null);
+                Object override = decode(overrides(material).get(name));
+
+                return override != null && fallback != null && fallback.getClass().isInstance(override) ? override : fallback;
+            }
+        }
+
+        return null;
+    }
+
     /** The {@code overrides} compound of the material's serialized form (empty when it has none). */
-    private static CompoundTag overrides(ShaderGraphMaterial material)
+    static CompoundTag overrides(ShaderGraphMaterial material)
     {
         Tag tag = material.serializeAdditionalNBT(Platform.getFrozenRegistry());
 
