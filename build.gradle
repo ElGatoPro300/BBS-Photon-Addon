@@ -1,3 +1,10 @@
+buildscript {
+    /* ModDevGradle 1.0.21 (needed by the Connector userdev plugin on 1.21.1) pulls gradle-idea-ext 1.1.8, which
+     * throws NoSuchMethodError on Gradle's Groovy 4 while IntelliJ builds the run configurations. Newer idea-ext fixes it */
+    repositories { gradlePluginPortal() }
+    dependencies { classpath 'gradle.plugin.org.jetbrains.gradle.plugin.idea-ext:gradle-idea-ext:1.4.1' }
+}
+
 plugins {
     id 'java-library'
     id 'maven-publish'
