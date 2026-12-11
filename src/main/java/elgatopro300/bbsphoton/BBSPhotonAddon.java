@@ -11,10 +11,12 @@ import elgatopro300.bbsphoton.forms.PhotonForm;
 
 public class BBSPhotonAddon implements BBSAddonMod
 {
+    /* CML 3.0-beta-12 renumbered BBSApi.VERSION back to 1 (it was 2 up to beta-11); asking for 2 makes AddonLoader
+     * reject this addon on beta-12, so no form, renderer or editor is registered. 1 is accepted by every CML host */
     @Override
     public int requiredApiVersion()
     {
-        return 2;
+        return 1;
     }
 
     @Subscribe

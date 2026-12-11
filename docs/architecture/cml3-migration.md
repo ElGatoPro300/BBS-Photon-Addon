@@ -14,7 +14,7 @@ The addon itself uses Mojang Minecraft calls and the NeoForge Photon artifact. F
 
 | Old integration | CML 3.0 integration |
 | --- | --- |
-| `addons.BBSAddon` / `BBSClientAddon` | `api.BBSAddonMod`, `requiredApiVersion() == 2` |
+| `addons.BBSAddon` / `BBSClientAddon` | `api.BBSAddonMod`, `requiredApiVersion() == 1` (2 up to CML beta-11; beta-12 renumbered the API to 1) |
 | `events.Subscribe` and `events.register.*` | `api.Subscribe`, common `api.events.*`, client `api.client.events.*` |
 | `bbs-addon-client` | `bbs-client-addon` |
 | Combined renderer/editor registration | Separate renderer and editor events |
