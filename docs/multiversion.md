@@ -1,6 +1,6 @@
 # Shared Photon addon sources
 
-Current build dependency: **CML 3.0 beta 9 from Modrinth**, pinned by version ID and SHA-512 in `gradle/cml-hosts.json`. The build downloads and verifies the matching published host automatically. Earlier validation notes below describe the original migration.
+Current build dependency: **CML 3.0 beta 12 from Modrinth (also the minimum version declared in the metadata)**, pinned by version ID and SHA-512 in `gradle/cml-hosts.json`. The build downloads and verifies the matching published host automatically. Earlier validation notes below describe the original migration.
 
 ## Scope and design
 

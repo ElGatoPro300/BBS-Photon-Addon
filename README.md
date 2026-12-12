@@ -14,7 +14,7 @@ A Materials tab exposes every editable variable of the effect's materials (shade
 
 ## Build
 
-Run the wrapper with **JDK 25**. It downloads the pinned **CML 3.0 beta 9** distribution from Modrinth automatically:
+Run the wrapper with **JDK 25**. It downloads the pinned **CML 3.0 beta 12** distribution (the minimum supported version) from Modrinth automatically:
 
 ```powershell
 ./gradlew.bat buildAll
