@@ -1,0 +1,30 @@
+import groovy.json.JsonSlurper
+
+tasks.register('runClientCml') {
+    group = 'run'
+    description = 'Run the Minecraft client with CML (default host).'
+    dependsOn tasks.named('runClient')
+}
+
+['fs', 'bbs2'].each { host ->
+    def suffix = host == 'fs' ? 'Fs' : 'Bbs2'
+    def label = host == 'fs' ? 'FS' : 'BBS 2'
+    tasks.register("runClient${suffix}", Exec) {
+        group = 'run'
+        description = "Build the addon JAR and run the Minecraft client with ${label}."
+        doFirst {
+            def spec = new JsonSlurper().parse(file("gradle/${host}-hosts.json")).targets[minecraft_version]
+            if (spec == null) {
+                throw new GradleException("Host '${host}' is not supported on Minecraft ${minecraft_version}.")
+            }
+            def wrapper = file(System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows') ? 'gradlew.bat' : 'gradlew')
+            def args = [wrapper.absolutePath, 'runClient', "-Pmc=${minecraft_version}", "-Phost=${host}"]
+            def gameDir = providers.gradleProperty('game_directory').orNull
+            if (gameDir != null) {
+                args.add("-Pgame_directory=${gameDir}")
+            }
+            commandLine args
+            workingDir projectDir
+        }
+    }
+}

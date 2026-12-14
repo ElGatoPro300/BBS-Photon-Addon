@@ -65,12 +65,38 @@ dependencies {
     implementation "maven.modrinth:kilagraph:${target.kilagraph}"
     compileOnly files(bbsHostJar)
 }
+def runHost = providers.gradleProperty('host').orElse(providers.gradleProperty('smokeHost')).getOrElse('cml')
+if (!(runHost in ['cml', 'fs', 'bbs2'])) throw new GradleException("Unsupported host '${runHost}'. Expected one of: cml, fs, bbs2.")
+def runHostSpec = runHost == 'cml' ? null : new groovy.json.JsonSlurper().parse(file("gradle/${runHost}-hosts.json")).targets[minecraft_version]
+if (runHost != 'cml' && runHostSpec == null) throw new GradleException("Host '${runHost}' is not supported on Minecraft ${minecraft_version}.")
+tasks.register('prepareRunHost') {
+    doLast {
+        if (runHost != 'cml') {
+            def prep = providers.exec {
+                commandLine 'python', file('tools/prepare_host_compat.py').absolutePath, '--mc', minecraft_version, '--host', runHost
+                workingDir projectDir
+            }
+            prep.result.get().assertNormalExitValue()
+        }
+    }
+}
 tasks.register('stageCmlHost', Copy) {
-    def host = providers.gradleProperty('smokeHost').getOrElse('cml')
-    def hostSpec = host == 'cml' ? null : new groovy.json.JsonSlurper().parse(file("gradle/${host}-hosts.json")).targets[minecraft_version]
-    from host != 'cml' ? file("build/${host}-compat/${minecraft_version}/${hostSpec.filename}") : bbsHostJar
+    dependsOn 'prepareRunHost'
+    doFirst {
+        def modsDir = new File(runFolder, 'mods')
+        if (modsDir.isDirectory()) {
+            def stale = ['bbs-cml-host.jar'] as Set
+            ['fs', 'bbs2'].each { candidate ->
+                new groovy.json.JsonSlurper().parse(file("gradle/${candidate}-hosts.json")).targets.values().each { spec ->
+                    stale.add(spec.filename)
+                }
+            }
+            stale.each { name -> new File(modsDir, name).delete() }
+        }
+    }
+    from runHost != 'cml' ? file("build/${runHost}-compat/${minecraft_version}/${runHostSpec.filename}") : bbsHostJar
     into new File(runFolder, 'mods')
-    rename { host != 'cml' ? hostSpec.filename : 'bbs-cml-host.jar' }
+    rename { runHost != 'cml' ? runHostSpec.filename : 'bbs-cml-host.jar' }
 }
 tasks.register('stageConnectorAddon', Copy) {
     dependsOn tasks.named('jar')
@@ -93,3 +119,4 @@ tasks.named('build') { dependsOn 'collectReleaseJar' }
 if (providers.gradleProperty('portSmoke').isPresent()) apply from: 'gradle/smoke.gradle'
 
 apply from: 'gradle/host-compat.gradle'
+apply from: 'gradle/run-hosts.gradle'
