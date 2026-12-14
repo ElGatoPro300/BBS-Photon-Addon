@@ -15,7 +15,7 @@
     },
     "26.1.2": {
         "java": 25,
-        "cml": "26.1",
+        "cml": "26.1.2",
         "namespace": "official",
         "adapter": "mc26",
         "neoforge_version": "26.1.2.122",

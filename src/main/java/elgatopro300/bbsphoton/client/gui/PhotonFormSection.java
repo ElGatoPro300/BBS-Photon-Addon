@@ -5,6 +5,7 @@ import mchorse.bbs_mod.forms.categories.FormCategory;
 import mchorse.bbs_mod.forms.sections.FormSection;
 import mchorse.bbs_mod.l10n.L10n;
 import mchorse.bbs_mod.l10n.keys.IKey;
+import mchorse.bbs_mod.ui.UIKeys;
 
 import java.util.List;
 
@@ -28,6 +29,22 @@ public final class PhotonFormSection extends FormSection
     @Override
     public void initiate()
     {
+        for (FormCategory category : this.parent.getAllCategories())
+        {
+            if (UIKeys.FORMS_CATEGORIES_EXTRA.equals(category.title))
+            {
+                boolean exists = category.getForms().stream().anyMatch(entry -> entry instanceof PhotonForm);
+
+                if (!exists)
+                {
+                    category.addForm(new PhotonForm());
+                }
+
+                this.categories = List.of();
+                return;
+            }
+        }
+
         FormCategory category = new FormCategory(this.getTitle(), HostSections.visible(this.parent, "bbs_photon"));
         category.addForm(new PhotonForm());
         this.categories = List.of(category);

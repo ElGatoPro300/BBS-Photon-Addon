@@ -46,4 +46,12 @@ public class PhotonForm extends Form
         this.add(this.postParameters);
         this.add(this.materials);
     }
+
+    @Override
+    public String getDefaultDisplayName()
+    {
+        String fx = this.photon_fx.get();
+
+        return fx == null || fx.isEmpty() ? "bbs:photon" : fx;
+    }
 }

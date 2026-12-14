@@ -2,8 +2,11 @@ package elgatopro300.bbsphoton.client;
 
 import mchorse.bbs_mod.api.AddonContext;
 import mchorse.bbs_mod.api.Subscribe;
+import mchorse.bbs_mod.api.client.events.RegisterFormSectionsEvent;
 import mchorse.bbs_mod.api.client.events.RegisterTrackPresentationEvent;
 import mchorse.bbs_mod.api.replays.TrackPresentation;
+
+import elgatopro300.bbsphoton.forms.PhotonForm;
 
 public class BBSPhotonClientAddon extends PhotonClientRegistration
 {
@@ -25,6 +28,12 @@ public class BBSPhotonClientAddon extends PhotonClientRegistration
     public void shutdown(AddonContext context)
     {
         this.shutdownClient();
+    }
+
+    @Subscribe
+    public void registerSections(RegisterFormSectionsEvent event)
+    {
+        event.registerExtraForm(PhotonForm::new);
     }
 
     @Subscribe
