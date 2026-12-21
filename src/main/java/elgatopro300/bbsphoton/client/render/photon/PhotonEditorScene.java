@@ -17,8 +17,8 @@ import com.lowdragmc.photon.client.postfx.runtime.PostFXTargetPool;
  * <p>Photon registers an effect in the particle manager of the level of its executor: a {@link DummyWorld}
  * with a {@link PhotonParticleManager} keeps the particles out of the game world, so they can be drawn in
  * the pass of the editor viewport with the camera of the editor, instead of behind the UI in the world pass.
- * One scene is shared by every preview: it is created when the first preview takes it and dropped when
- * the last one lets it go.</p>
+ * One scene is shared by every preview: it is created when the first preview takes it, emptied when the last one
+ * lets it go and dropped when the client leaves the world.</p>
  */
 public final class PhotonEditorScene
 {
@@ -76,14 +76,11 @@ public final class PhotonEditorScene
     {
         this.users = Math.max(0, this.users - 1);
 
+        /* The world and the manager stay for the next preview (a restart lets go and takes it again); only the
+         * particles go. Leaving the world drops the scene (dispose) */
         if (this.users == 0)
         {
             this.manager.clear();
-
-            if (instance == this)
-            {
-                instance = null;
-            }
         }
     }
 

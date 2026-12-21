@@ -29,13 +29,15 @@ public final class BBSPhotonClient
                 return;
             }
 
+            /* Photon's engine tick of the editor scene comes first, as in the world, so that what the renderers
+             * do after it (the paused runtimes) is the last word of the tick */
+            PhotonEditorScene.tickAll();
+
             for (PhotonFormRenderer renderer : this.activeRenderers())
             {
                 renderer.onClientTickEnd();
                 renderer.checkCleanup();
             }
-
-            PhotonEditorScene.tickAll();
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> this.stopEffects());
     }
