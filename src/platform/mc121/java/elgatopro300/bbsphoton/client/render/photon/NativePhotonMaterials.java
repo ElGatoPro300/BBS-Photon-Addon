@@ -127,7 +127,7 @@ final class NativePhotonMaterials
     {
         IMaterial material = unwrap(authored);
         String type = typeOf(material);
-        String reference = authored instanceof UIResourceMaterial resource ? resource.getResourcePath().toString() : "";
+        String reference = authored instanceof UIResourceMaterial resource ? resource.getResourcePath().getPath() : "";
 
         if (material instanceof ShaderGraphMaterial graph)
         {

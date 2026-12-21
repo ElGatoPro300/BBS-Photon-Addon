@@ -7,7 +7,7 @@ import mchorse.bbs_mod.settings.values.numeric.ValueBoolean;
 import mchorse.bbs_mod.utils.pose.Transform;
 
 /** Attachment path on the host form, plus an offset, for one Photon object. */
-public class PhotonAnchor extends ValueGroup
+public class PhotonAnchor extends ValueGroup implements PhotonTrackEntry
 {
     public final ValueBoolean enabled = new ValueBoolean("enabled", true);
     public final ValueString target = new ValueString("target", "");
@@ -21,5 +21,12 @@ public class PhotonAnchor extends ValueGroup
         this.add(this.target);
         this.add(this.attachment);
         this.add(this.offset);
+    }
+
+    /** The object is the identity of the anchor, so it is not a track. */
+    @Override
+    public boolean hasTrack(String id)
+    {
+        return !"target".equals(id);
     }
 }

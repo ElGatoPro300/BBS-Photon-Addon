@@ -138,8 +138,45 @@ public final class PhotonRuntimeController
          * form is paused, like the particles), else at each emitter's age */
         float materialTicks = !controlled ? Float.NaN : this.form.paused.get() ? (float) this.targetTicks : tick * speed + offset;
         this.materials.apply(runtime, this.form.materials.getList(), materialTicks);
+        this.logValueDiagnostics(tick);
         this.postEffects.render(this.form, runtime, context);
         this.sampledBefore = true;
+    }
+
+    /* TEMP-DIAGNOSTIC (photon-keyframes): remove once the effect of keyed properties is understood */
+    private long lastValueLog = 0L;
+
+    private void logValueDiagnostics(float tick)
+    {
+        long now = System.currentTimeMillis();
+
+        if (now - this.lastValueLog < 2000L)
+        {
+            return;
+        }
+
+        this.lastValueLog = now;
+        org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger("BBSPhoton/values");
+        StringBuilder text = new StringBuilder("[TEMP] tick=" + tick + " paused=" + this.executor.isPaused() + " parameters=[");
+
+        for (elgatopro300.bbsphoton.forms.PhotonBinding binding : this.form.parameters.getList())
+        {
+            text.append(binding.getId()).append(":{on=").append(binding.enabled.get()).append(",kind=").append(binding.kind.get())
+                .append(",property=").append(binding.property.get()).append(",x=").append(binding.x.get())
+                .append(",y=").append(binding.y.get()).append(",z=").append(binding.z.get()).append("} ");
+        }
+
+        text.append("] materials(enabled)=[");
+
+        for (elgatopro300.bbsphoton.forms.PhotonMaterialEntry entry : this.form.materials.getList())
+        {
+            if (entry.enabled.get())
+            {
+                text.append(entry.getId()).append(':').append(entry.variable.get()).append('=').append(entry.getValue()).append(' ');
+            }
+        }
+
+        log.info(text.append("] materialsTotal=").append(this.form.materials.getList().size()).toString());
     }
 
     private void reset()

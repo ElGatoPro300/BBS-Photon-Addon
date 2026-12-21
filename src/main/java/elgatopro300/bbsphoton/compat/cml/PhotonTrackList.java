@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
+import elgatopro300.bbsphoton.forms.PhotonTrackEntry;
 import elgatopro300.bbsphoton.forms.PhotonValueList;
 
 /**
@@ -22,6 +23,11 @@ public class PhotonTrackList<T extends BaseValue> extends PhotonValueList<T> imp
     public PhotonTrackList(String id, Function<String, T> factory)
     {
         super(id, factory);
+    }
+
+    private static boolean hasTrack(BaseValue entry, String id)
+    {
+        return !(entry instanceof PhotonTrackEntry track) || track.hasTrack(id);
     }
 
     @Override
@@ -38,7 +44,7 @@ public class PhotonTrackList<T extends BaseValue> extends PhotonValueList<T> imp
 
             for (BaseValue value : group.getAll())
             {
-                if (value instanceof BaseValueBasic<?> && value.isVisible())
+                if (value instanceof BaseValueBasic<?> && value.isVisible() && hasTrack(entry, value.getId()))
                 {
                     paths.add(entry.getId() + "/" + value.getId());
                 }
@@ -54,7 +60,7 @@ public class PhotonTrackList<T extends BaseValue> extends PhotonValueList<T> imp
     {
         BaseValue value = this.get(entry);
 
-        if (value instanceof BaseValueGroup group && group.get(channel) instanceof BaseValueBasic<?> basic && basic.isVisible())
+        if (value instanceof BaseValueGroup group && group.get(channel) instanceof BaseValueBasic<?> basic && basic.isVisible() && hasTrack(value, channel))
         {
             return basic;
         }

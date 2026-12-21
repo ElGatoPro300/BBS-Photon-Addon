@@ -10,7 +10,6 @@ import mchorse.bbs_mod.resources.Link;
 import mchorse.bbs_mod.ui.framework.UIContext;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.Level;
@@ -221,6 +220,8 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
 
         this.ensurePlayback(context, idChanged, exteriorChanged);
 
+        this.logEditorDiagnostics(context, iEntity, effectId);
+
         /* Update position / rotation every frame for smooth rendering */
         if (this.currentHandle != null && (this.currentHandle.isAlive() || this.form.filmSync.get()))
         {
@@ -254,11 +255,33 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         }
     }
 
+    /* TEMP-DIAGNOSTIC (photon-editor-preview): remove once the missing effect in the form editor is understood */
+    private long lastDiagnosticTime = 0L;
+
+    private void logEditorDiagnostics(FormRenderingContext context, IEntity iEntity, String effectId)
+    {
+        long now = System.currentTimeMillis();
+
+        if ((!context.modelRenderer && context.type != FormRenderType.PREVIEW) || now - this.lastDiagnosticTime < 2000L)
+        {
+            return;
+        }
+
+        this.lastDiagnosticTime = now;
+        org.slf4j.LoggerFactory.getLogger("BBSPhoton/editor").info(
+            "[TEMP] type={} modelRenderer={} exterior={} entity={} world={} effect={} handle={} alive={} desiredPause={} filmSync={} previewTick={} animationTick={} error='{}'",
+            context.type, context.modelRenderer, HostRenderAccess.exterior(), iEntity != null,
+            BbsRenderBridge.world(iEntity) != null, effectId, this.currentHandle != null,
+            this.currentHandle != null && this.currentHandle.isAlive(), this.desiredPause, this.form.filmSync.get(),
+            HostRenderAccess.preview(context), HostRenderAccess.animation(context), this.lastPlaybackError);
+    }
+
     private void ensurePlayback(FormRenderingContext context, boolean idChanged, boolean exteriorChanged)
     {
         if (this.form.filmSync.get())
         {
-            this.desiredPause = this.form.paused.get() || this.isBBSPaused();
+            /* The form editor preview has its own clock: the state of the film panel behind it does not pause it */
+            this.desiredPause = this.form.paused.get() || (!context.modelRenderer && this.isBBSPaused());
             if (this.currentHandle != null && !this.currentHandle.isAlive() && !this.currentHandle.isFinished())
             {
                 this.stopCurrentEffect();
@@ -276,7 +299,9 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         boolean timelineContext = entityContext || Float.isFinite(HostRenderAccess.preview(context));
         boolean filmPlaying;
         boolean backwardSeeked = false;
-        boolean bbsPaused = timelineContext && this.isBBSPaused();
+        /* The form editor preview (modelRenderer) follows its own preview clock; the state of the film panel
+         * behind it must not pause the effect */
+        boolean bbsPaused = timelineContext && !context.modelRenderer && this.isBBSPaused();
 
         if (timelineContext && iEntity != null)
         {
@@ -433,15 +458,10 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
             this.currentHandle = null;
         }
 
-        /* Remove dummy entity from world if it exists */
+        /* Discard the dummy entity if it exists */
         if (this.dummyEntity != null)
         {
             this.dummyEntity.remove(Entity.RemovalReason.DISCARDED);
-
-            if (this.dummyEntity.level() instanceof ClientLevel clientWorld)
-            {
-                clientWorld.removeEntity(this.dummyEntity.getId(), Entity.RemovalReason.DISCARDED);
-            }
 
             this.dummyEntity = null;
         }
@@ -480,14 +500,9 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
                 this.dummyEntity.setInvulnerable(true);
                 this.dummyEntity.noPhysics = true;
 
-                /* Add to world so Photon can find/update it. */
-                if (world instanceof ClientLevel clientWorld)
-                {
-                    if (clientWorld.getEntity(this.dummyEntity.getId()) == null)
-                    {
-                        clientWorld.addEntity(this.dummyEntity);
-                    }
-                }
+                /* The entity is never added to the level: Photon only reads its position and
+                 * isAlive(), and a level entity would be drawn (an invisible armor stand shows
+                 * as a ghost to a spectator, as in the film editor). */
             }
 
             /* Sync initial position */
