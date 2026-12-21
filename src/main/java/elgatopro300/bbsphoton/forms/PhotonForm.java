@@ -12,7 +12,7 @@ public class PhotonForm extends Form
     public final ValueBoolean paused = new ValueBoolean("paused", false);
     public final PhotonValueList<PhotonBinding> parameters = PhotonLists.create("photon_parameters", PhotonBinding::new);
     public final PhotonValueList<PhotonAnchor> anchors = PhotonLists.create("photon_anchors", PhotonAnchor::new);
-    public final ValueBoolean filmSync = new ValueBoolean("photon_film_sync", false);
+    public final ValueBoolean filmSync = new ValueBoolean("photon_film_sync", true);
     public final ValueBoolean speedOverride = new ValueBoolean("photon_speed_override", false);
     public final ValueFloat speed = new ValueFloat("photon_speed", 1F, 0F, 16F);
     public final ValueFloat startOffset = new ValueFloat("photon_start_offset", 0F, 0F, Float.MAX_VALUE);
