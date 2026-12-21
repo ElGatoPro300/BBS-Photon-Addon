@@ -32,6 +32,7 @@ public final class PhotonEditorScene
     private final NativeEditorSceneRenderer renderer = new NativeEditorSceneRenderer();
     private int users;
     private long lastDrawnFrame = -1L;
+    private boolean broken;
 
     private PhotonEditorScene()
     {
@@ -113,13 +114,27 @@ public final class PhotonEditorScene
     {
         long frame = PostFXTargetPool.currentFrame();
 
-        if (frame == this.lastDrawnFrame)
+        if (this.broken || frame == this.lastDrawnFrame)
         {
             return;
         }
 
         this.lastDrawnFrame = frame;
-        this.renderer.render(this.manager, view, x, y, z);
+
+        try
+        {
+            this.renderer.render(this.manager, view, x, y, z);
+        }
+        catch (RuntimeException | LinkageError e)
+        {
+            /* A failing draw must not take the editor with it: the scene stays silent from then on */
+            this.broken = true;
+            LOGGER.warn("The editor scene could not be drawn and is not drawn any more: {}", e.toString());
+        }
+        finally
+        {
+            NativeEditorSceneRenderer.dropLeftovers();
+        }
     }
 
     public Level level()

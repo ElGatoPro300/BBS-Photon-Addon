@@ -13,6 +13,7 @@ import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
 
 import com.lowdragmc.photon.client.PhotonParticleManager;
+import com.lowdragmc.photon.client.postfx.runtime.PostEffectStack;
 
 /**
  * Draws the editor scene (1.21.1 signature of Photon's particle manager) in the pass of the viewport that is
@@ -22,6 +23,18 @@ import com.lowdragmc.photon.client.PhotonParticleManager;
 final class NativeEditorSceneRenderer
 {
     private final EditorCamera camera = new EditorCamera();
+
+    /**
+     * Photon's scene stack is consumed by its own scene view; here whatever was left in it is dropped, so that it cannot
+     * pile up frame after frame.
+     */
+    static void dropLeftovers()
+    {
+        if (PostEffectStack.EDITOR_SCENE.hasPending())
+        {
+            PostEffectStack.EDITOR_SCENE.onFrameEnd();
+        }
+    }
 
     /** Gives the manager the level its particles belong to. */
     static void attach(PhotonParticleManager manager, Level level)
@@ -61,6 +74,9 @@ final class NativeEditorSceneRenderer
         }
         finally
         {
+            /* Photon raises this while it draws a scene; if the draw failed half way it would stay up and send the
+             * post effects of the whole game to the scene stack */
+            PostEffectStack.setEditorSceneRendering(false);
             minecraft.gameRenderer.lightTexture().turnOffLightLayer();
             modelView.popMatrix();
             RenderSystem.applyModelViewMatrix();

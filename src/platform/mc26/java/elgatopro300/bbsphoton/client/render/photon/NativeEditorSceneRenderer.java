@@ -14,6 +14,9 @@ import com.lowdragmc.photon.client.PhotonParticleManager;
  */
 final class NativeEditorSceneRenderer
 {
+    static void dropLeftovers()
+    {}
+
     /** On 26.1 the manager takes a client level, which the private world is not: it keeps the one of the game. */
     static void attach(PhotonParticleManager manager, Level level)
     {

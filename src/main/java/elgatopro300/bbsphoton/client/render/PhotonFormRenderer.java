@@ -241,8 +241,6 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
 
         this.ensurePlayback(context, idChanged, exteriorChanged);
 
-        this.logSceneDiagnostics();
-
         /* Update position / rotation every frame for smooth rendering */
         if (this.currentHandle != null && (this.currentHandle.isAlive() || this.form.filmSync.get()))
         {
@@ -274,28 +272,6 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
                 this.lastPlaybackError = e.toString();
             }
         }
-    }
-
-    /* TEMP-DIAGNOSTIC (photon-editor-scene, phase 1): remove when the scene is drawn in the viewport (phase 2) */
-    private long lastSceneLog = 0L;
-
-    private void logSceneDiagnostics()
-    {
-        long now = System.currentTimeMillis();
-
-        if (!this.wantScene || now - this.lastSceneLog < 2000L)
-        {
-            return;
-        }
-
-        this.lastSceneLog = now;
-        org.slf4j.LoggerFactory.getLogger("BBSPhoton/scene").info(
-            "[TEMP] wantScene={} scene={} handle={} alive={} paused={} dummyLevel={} manager.tickCount={} manager.particles={} manager.playing={}",
-            this.wantScene, this.scene != null, this.currentHandle != null, this.currentHandle != null && this.currentHandle.isAlive(),
-            this.currentHandle != null && this.currentHandle.isPaused(),
-            this.dummyEntity == null ? "none" : this.dummyEntity.level().getClass().getSimpleName(),
-            this.scene == null ? -1 : this.scene.manager().tickCount(), this.scene == null ? -1 : this.scene.manager().getParticleAmount(),
-            this.scene == null ? "n/a" : this.scene.manager().isPlaying());
     }
 
     private void ensurePlayback(FormRenderingContext context, boolean idChanged, boolean exteriorChanged)
