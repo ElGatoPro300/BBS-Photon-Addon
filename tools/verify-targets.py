@@ -22,8 +22,8 @@ for mc, spec in specs.items():
         names = z.namelist()
         prefix = hosts['fs']['package']
         supported = {host: manifest['targets'][mc] for host, manifest in hosts.items() if mc in manifest['targets']}
-        expected = ['>=' + cml['release']] + ['=' + spec['version'] for spec in supported.values()]
-        assert meta['depends']['bbs'] == (expected if supported else '>=' + cml['release'])
+        cml_range = ['>=' + cml['release'], '>=3.0-1.21.1 <3.0-beta']
+        assert meta['depends']['bbs'] == cml_range + ['=' + spec['version'] for spec in supported.values()]
         for adapter in meta['languageAdapters'].values():
             assert adapter.replace('.', '/') + '.class' in names
         for key in ['bbs-addon', 'bbs-client-addon']:

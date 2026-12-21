@@ -37,7 +37,9 @@ if (selectedHost != null) {
         doLast {
             def metadata = new File(destinationDir, 'fabric.mod.json')
             def values = new JsonSlurper().parse(metadata)
-            values.depends.bbs = supported.isEmpty() ? '>=' + cmlMinimumVersion : ['>=' + cmlMinimumVersion] + supported.values().collect { '=' + it.version }
+            /* Published betas from the minimum up, plus the development builds (3.0-1.21.1 and later), which sort below every beta */
+            def cml = ['>=' + cmlMinimumVersion, '>=3.0-1.21.1 <3.0-beta']
+            values.depends.bbs = supported.isEmpty() ? cml : cml + supported.values().collect { '=' + it.version }
             if (!supported.containsKey('bbs2')) {
                 values.mixins = (values.mixins ?: []).findAll { entry ->
                     !(entry instanceof String ? entry : entry.config).endsWith('.bbs2.mixins.json')
