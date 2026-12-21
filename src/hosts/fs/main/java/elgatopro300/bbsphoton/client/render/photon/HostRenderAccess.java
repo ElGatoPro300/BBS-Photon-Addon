@@ -29,6 +29,11 @@ public final class HostRenderAccess
         return false;
     }
 
+    public static boolean editorClock(FormRenderingContext context)
+    {
+        return false;
+    }
+
     public static BbsRenderBridge.FxTransform editorSceneTransform(FormRenderingContext context)
     {
         return null;

@@ -51,6 +51,16 @@ public final class HostRenderAccess
     }
 
     /**
+     * Whether this draw is a preview of the form editor whose tick is the preview clock of the editor (the clock a Photon form
+     * plays on), so the effect is a function of that clock: it stops when the clock stops, restarts when it goes back and
+     * catches up when it jumps ahead, as it does with the film clock.
+     */
+    public static boolean editorClock(FormRenderingContext context)
+    {
+        return context.modelRenderer && Float.isFinite(context.previewTick);
+    }
+
+    /**
      * The pose of the effect in the space of the editor scene, which is the one the editor camera looks at: the stack of the
      * draw is the view of the camera, its position and then the transforms of the form, so the transforms are what is left
      * after taking the view out and putting the position back. {@code null} when the draw has no stack.

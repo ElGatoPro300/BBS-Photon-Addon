@@ -62,6 +62,12 @@ public final class PhotonFxBridge implements IPhotonFxBridge
     @Override
     public IPhotonFxHandle start(String effectId, Level level, Entity hostEntity, elgatopro300.bbsphoton.forms.PhotonForm form)
     {
+        return this.start(effectId, level, hostEntity, form, false);
+    }
+
+    @Override
+    public IPhotonFxHandle start(String effectId, Level level, Entity hostEntity, elgatopro300.bbsphoton.forms.PhotonForm form, boolean editorClock)
+    {
         if (effectId == null || effectId.isEmpty() || level == null || hostEntity == null)
         {
             return null;
@@ -80,7 +86,7 @@ public final class PhotonFxBridge implements IPhotonFxBridge
                 fx, level, hostEntity, EntityEffectExecutor.AutoRotate.NONE
             );
 
-            PhotonRuntimeController controller = form == null ? null : new PhotonRuntimeController(executor, form);
+            PhotonRuntimeController controller = form == null ? null : new PhotonRuntimeController(executor, form, editorClock);
             executor.setController(controller);
             executor.start();
 

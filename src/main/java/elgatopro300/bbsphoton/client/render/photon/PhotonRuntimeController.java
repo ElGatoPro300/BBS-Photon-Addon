@@ -25,6 +25,8 @@ public final class PhotonRuntimeController
     private static final int MAX_STEPS_PER_FRAME = 100;
     private final PausableEntityEffectExecutor executor;
     private final PhotonForm form;
+    /* The effect follows the preview clock of the form editor, as it follows the film clock with film sync */
+    private final boolean editorClock;
     private final PhotonRuntimeParameters parameters = new PhotonRuntimeParameters();
     private final PhotonRuntimeMaterials materials = new PhotonRuntimeMaterials();
     private final PhotonObjectAnchors anchors = new PhotonObjectAnchors();
@@ -41,15 +43,22 @@ public final class PhotonRuntimeController
     private long simulatedTicks;
     private long targetTicks;
 
-    public PhotonRuntimeController(PausableEntityEffectExecutor executor, PhotonForm form)
+    public PhotonRuntimeController(PausableEntityEffectExecutor executor, PhotonForm form, boolean editorClock)
     {
         this.executor = executor;
         this.form = form;
+        this.editorClock = editorClock;
+    }
+
+    /** Whether the time of the effect is given by a clock (the film or the editor one) and not by real time. */
+    private boolean synced()
+    {
+        return this.form.filmSync.get() || this.editorClock;
     }
 
     public boolean useSeed()
     {
-        return this.form.fixedSeed.get() || this.form.filmSync.get();
+        return this.form.fixedSeed.get() || this.synced();
     }
 
     public long seed()
@@ -85,7 +94,7 @@ public final class PhotonRuntimeController
 
     public void render(FormRenderingContext context, boolean paused)
     {
-        boolean sync = this.form.filmSync.get();
+        boolean sync = this.synced();
         float tick = Float.isFinite(HostRenderAccess.preview(context)) ? HostRenderAccess.preview(context) : HostRenderAccess.animation(context);
         boolean sampled = Float.isFinite(tick);
         float offset = PhotonRuntimeParameters.finite(this.form.startOffset.get());

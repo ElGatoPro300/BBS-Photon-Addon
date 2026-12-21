@@ -57,6 +57,8 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
     /* The private editor scene that hosts the effect, while the form editor previews it */
     private PhotonEditorScene scene;
     private boolean wantScene;
+    /* The effect is a function of the preview clock of the form editor */
+    private boolean wantClock;
     private boolean loggedDebug = false;
     private boolean effectCompleted = false;
     private String lastPlaybackError = "";
@@ -113,7 +115,7 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
             return;
         }
 
-        this.currentHandle.setPaused(this.desiredPause || this.form.filmSync.get());
+        this.currentHandle.setPaused(this.desiredPause || this.synced());
     }
 
     public void onClientTickEnd()
@@ -190,10 +192,12 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         /* The preview of the form editor and the world are different places for the same effect: switching
          * from one to the other starts it again where it now belongs */
         boolean wantScene = HostRenderAccess.editorScene(context);
+        boolean wantClock = HostRenderAccess.editorClock(context);
 
-        if (wantScene != this.wantScene)
+        if (wantScene != this.wantScene || wantClock != this.wantClock)
         {
             this.wantScene = wantScene;
+            this.wantClock = wantClock;
 
             if (this.currentHandle != null)
             {
@@ -242,11 +246,11 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         this.ensurePlayback(context, idChanged, exteriorChanged);
 
         /* Update position / rotation every frame for smooth rendering */
-        if (this.currentHandle != null && (this.currentHandle.isAlive() || this.form.filmSync.get()))
+        if (this.currentHandle != null && (this.currentHandle.isAlive() || this.synced()))
         {
             try
             {
-                if (!this.form.filmSync.get() && this.currentHandle.isPaused() != this.desiredPause)
+                if (!this.synced() && this.currentHandle.isPaused() != this.desiredPause)
                 {
                     this.currentHandle.setPaused(this.desiredPause);
                 }
@@ -274,9 +278,15 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         }
     }
 
+    /** Whether the runtime follows a clock (the film one with film sync, the preview one of the form editor) and not real time. */
+    private boolean synced()
+    {
+        return this.form.filmSync.get() || this.wantClock;
+    }
+
     private void ensurePlayback(FormRenderingContext context, boolean idChanged, boolean exteriorChanged)
     {
-        if (this.form.filmSync.get())
+        if (this.synced())
         {
             /* The form editor preview has its own clock: the state of the film panel behind it does not pause it */
             this.desiredPause = this.form.paused.get() || (!context.modelRenderer && this.isBBSPaused());
@@ -537,7 +547,7 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
             this.dummyEntity.yo = iEntity.getY();
             this.dummyEntity.zo = iEntity.getZ();
 
-            IPhotonFxHandle handle = this.bridge.start(effectId, this.dummyEntity.level(), this.dummyEntity, this.form);
+            IPhotonFxHandle handle = this.bridge.start(effectId, this.dummyEntity.level(), this.dummyEntity, this.form, this.wantClock);
 
             if (handle != null)
             {

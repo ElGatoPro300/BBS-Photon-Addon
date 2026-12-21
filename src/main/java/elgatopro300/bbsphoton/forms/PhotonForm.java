@@ -47,6 +47,16 @@ public class PhotonForm extends Form
         this.add(this.materials);
     }
 
+    /**
+     * The preview of a Photon form in the form editor runs on the preview clock of the editor: the player can play, pause
+     * and move it to see the effect at a given time, and it plays as soon as the editor opens. No {@code @Override}: hosts
+     * older than CML 3.0 beta 16 have no such method on Form and simply never ask.
+     */
+    public boolean playsOnPreviewClock()
+    {
+        return true;
+    }
+
     @Override
     public String getDefaultDisplayName()
     {

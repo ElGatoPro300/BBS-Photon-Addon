@@ -19,6 +19,9 @@ import javax.annotation.Nullable;
 public interface IPhotonFxBridge
 {
     IPhotonFxHandle start(String effectId, Level level, Entity hostEntity, elgatopro300.bbsphoton.forms.PhotonForm form);
+
+    /** @param editorClock whether the effect is a function of the preview clock of the form editor, as with film sync */
+    IPhotonFxHandle start(String effectId, Level level, Entity hostEntity, elgatopro300.bbsphoton.forms.PhotonForm form, boolean editorClock);
     /**
      * Resolve the effect id, create the executor and start the FX attached to {@code hostEntity}.
      * The host entity must already be present in {@code level}; the bridge does not create or
