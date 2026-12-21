@@ -42,3 +42,10 @@ Photon still draws through its global engine, including its Iris integration. CM
 See [CML migration](cml3-migration.md), [addon hooks](bbs-addon-hooks.md) and [Photon compatibility](photon2-compat-plan.md).
 
 New runtime controls, serialization, client signal API and resimulation limits are described in [Photon runtime features](photon-runtime-features.md).
+
+## Editor scene (viewport preview)
+
+Photon draws an effect in the world pass, behind the UI. The viewport of the film form editor is painted over an opaque background, so a world effect is never seen there (the immersive palette of the model block shows the world and keeps the world path). On CML the preview of that editor (`HostRenderAccess.editorScene`) runs the effect in `PhotonEditorScene`: a shared `DummyWorld` with its own `PhotonParticleManager`, so Photon registers the particles there and not in the game world.
+
+- Phase 1 (done): the scene exists, the effect starts in it and the manager ticks every client tick. Nothing is drawn yet; the temporary `BBSPhoton/scene` log reports the state.
+- Next: draw the manager in the pass of the viewport with the camera of the editor (the 26.1 manager has another `render` signature, so that part goes to the platform adapters).

@@ -26,6 +26,7 @@ import elgatopro300.bbsphoton.client.render.photon.BbsRenderBridge;
 import elgatopro300.bbsphoton.client.render.photon.HostRenderAccess;
 import elgatopro300.bbsphoton.client.render.photon.IPhotonFxBridge;
 import elgatopro300.bbsphoton.client.render.photon.IPhotonFxHandle;
+import elgatopro300.bbsphoton.client.render.photon.PhotonEditorScene;
 import elgatopro300.bbsphoton.client.render.photon.PhotonFxBridge;
 import elgatopro300.bbsphoton.forms.PhotonForm;
 
@@ -53,6 +54,9 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
     private String lastEffectId = "";
     private IPhotonFxHandle currentHandle;
     private Entity dummyEntity;
+    /* The private editor scene that hosts the effect, while the form editor previews it */
+    private PhotonEditorScene scene;
+    private boolean wantScene;
     private boolean loggedDebug = false;
     private boolean effectCompleted = false;
     private String lastPlaybackError = "";
@@ -183,6 +187,23 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         this.hasExteriorRenderingSample = true;
         this.lastRenderType = context.type;
 
+        /* The preview of the form editor and the world are different places for the same effect: switching
+         * from one to the other starts it again where it now belongs */
+        boolean wantScene = HostRenderAccess.editorScene(context);
+
+        if (wantScene != this.wantScene)
+        {
+            this.wantScene = wantScene;
+
+            if (this.currentHandle != null)
+            {
+                this.stopCurrentEffect();
+            }
+
+            this.effectCompleted = false;
+            this.lastAttemptTime = 0L;
+        }
+
         String effectId = this.form.photon_fx.get();
 
         /* Handle empty effect ID */
@@ -220,6 +241,8 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
 
         this.ensurePlayback(context, idChanged, exteriorChanged);
 
+        this.logSceneDiagnostics();
+
         /* Update position / rotation every frame for smooth rendering */
         if (this.currentHandle != null && (this.currentHandle.isAlive() || this.form.filmSync.get()))
         {
@@ -251,6 +274,28 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
                 this.lastPlaybackError = e.toString();
             }
         }
+    }
+
+    /* TEMP-DIAGNOSTIC (photon-editor-scene, phase 1): remove when the scene is drawn in the viewport (phase 2) */
+    private long lastSceneLog = 0L;
+
+    private void logSceneDiagnostics()
+    {
+        long now = System.currentTimeMillis();
+
+        if (!this.wantScene || now - this.lastSceneLog < 2000L)
+        {
+            return;
+        }
+
+        this.lastSceneLog = now;
+        org.slf4j.LoggerFactory.getLogger("BBSPhoton/scene").info(
+            "[TEMP] wantScene={} scene={} handle={} alive={} paused={} dummyLevel={} manager.tickCount={} manager.particles={} manager.playing={}",
+            this.wantScene, this.scene != null, this.currentHandle != null, this.currentHandle != null && this.currentHandle.isAlive(),
+            this.currentHandle != null && this.currentHandle.isPaused(),
+            this.dummyEntity == null ? "none" : this.dummyEntity.level().getClass().getSimpleName(),
+            this.scene == null ? -1 : this.scene.manager().tickCount(), this.scene == null ? -1 : this.scene.manager().getParticleAmount(),
+            this.scene == null ? "n/a" : this.scene.manager().isPlaying());
     }
 
     private void ensurePlayback(FormRenderingContext context, boolean idChanged, boolean exteriorChanged)
@@ -382,7 +427,7 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
 
             Level world = BbsRenderBridge.world(iEntity);
 
-            if (world != null && this.dummyEntity.level() != world)
+            if (this.scene == null && world != null && this.dummyEntity.level() != world)
             {
                 this.stopCurrentEffect();
                 return;
@@ -443,6 +488,12 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
             this.dummyEntity = null;
         }
 
+        if (this.scene != null)
+        {
+            this.scene.release();
+            this.scene = null;
+        }
+
         activeRenderers.remove(this);
     }
 
@@ -460,6 +511,17 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
             if (world == null)
             {
                 return;
+            }
+
+            if (this.wantScene && this.scene == null)
+            {
+                this.scene = PhotonEditorScene.acquire();
+            }
+
+            /* In the editor scene the effect lives in the private world; if it cannot be made, in the game world */
+            if (this.scene != null)
+            {
+                world = this.scene.level();
             }
 
             /* Create / reuse the dummy entity. ArmorStand hosts the FX so it does not follow

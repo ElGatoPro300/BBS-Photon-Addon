@@ -23,6 +23,12 @@ public final class HostRenderAccess
             && dashboard.getPanels().panel instanceof UIModelBlockPanel panel && panel.isRenderingToggled();
     }
 
+    /** The private editor scene is only used on the CML host. */
+    public static boolean editorScene(FormRenderingContext context)
+    {
+        return false;
+    }
+
     public static Matrix4f world(FormRenderingContext context)
     {
         IEntity entity = context.entity;
