@@ -71,12 +71,12 @@ final class NativePostPreview
         }
     }
 
-    private record PreviewState(boolean depth, boolean blend, boolean cull, boolean depthMask,
+    record PreviewState(boolean depth, boolean blend, boolean cull, boolean depthMask,
                                 boolean scissor, int[] scissorBox, int srcRgb, int dstRgb,
                                 int srcAlpha, int dstAlpha, int program, int activeTexture,
                                 ShaderInstance shader, int[] textures)
     {
-        private static PreviewState capture()
+        static PreviewState capture()
         {
             int[] box = new int[4];
             GL11.glGetIntegerv(GL11.GL_SCISSOR_BOX, box);
@@ -94,7 +94,7 @@ final class NativePostPreview
                 RenderSystem.getShader(), textures);
         }
 
-        private void restore()
+        void restore()
         {
             if (this.depth)
             {

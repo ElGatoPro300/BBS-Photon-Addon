@@ -2,12 +2,14 @@ package elgatopro300.bbsphoton.client.render.photon;
 
 import net.minecraft.world.level.Level;
 
+import org.joml.Matrix4f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.lowdragmc.lowdraglib2.utils.virtuallevel.DummyWorld;
 import com.lowdragmc.photon.client.FXSceneOptions;
 import com.lowdragmc.photon.client.PhotonParticleManager;
+import com.lowdragmc.photon.client.postfx.runtime.PostFXTargetPool;
 
 /**
  * A private world with its own Photon particle manager, where the effects of the form editor preview run.
@@ -27,14 +29,16 @@ public final class PhotonEditorScene
 
     private final DummyWorld level;
     private final PhotonParticleManager manager;
+    private final NativeEditorSceneRenderer renderer = new NativeEditorSceneRenderer();
     private int users;
+    private long lastDrawnFrame = -1L;
 
     private PhotonEditorScene()
     {
         this.level = new DummyWorld();
         this.manager = new PhotonParticleManager(FXSceneOptions.DEFAULT);
 
-        this.manager.setLevel(this.level);
+        NativeEditorSceneRenderer.attach(this.manager, this.level);
         this.level.setParticleManager(this.manager);
         this.manager.play();
     }
@@ -100,6 +104,25 @@ public final class PhotonEditorScene
             instance.manager.clear();
             instance = null;
         }
+    }
+
+    /**
+     * Draws the particles of the scene in the pass that is being drawn, seen from the camera of the editor.
+     * Once per frame, whichever preview asks first, since the manager is shared.
+     *
+     * @param view the rotation of the camera of the editor, without its position
+     */
+    public void render(Matrix4f view, double x, double y, double z)
+    {
+        long frame = PostFXTargetPool.currentFrame();
+
+        if (frame == this.lastDrawnFrame)
+        {
+            return;
+        }
+
+        this.lastDrawnFrame = frame;
+        this.renderer.render(this.manager, view, x, y, z);
     }
 
     public Level level()

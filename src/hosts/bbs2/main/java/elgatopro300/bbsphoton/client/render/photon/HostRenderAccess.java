@@ -29,6 +29,14 @@ public final class HostRenderAccess
         return false;
     }
 
+    public static BbsRenderBridge.FxTransform editorSceneTransform(FormRenderingContext context)
+    {
+        return null;
+    }
+
+    public static void drawEditorScene(FormRenderingContext context, PhotonEditorScene scene)
+    {}
+
     public static Matrix4f world(FormRenderingContext context)
     {
         IEntity entity = context.entity;

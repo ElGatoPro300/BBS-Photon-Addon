@@ -1,5 +1,6 @@
 package elgatopro300.bbsphoton.client.render.photon;
 
+import mchorse.bbs_mod.camera.Camera;
 import mchorse.bbs_mod.film.BaseFilmController;
 import mchorse.bbs_mod.forms.renderers.FormRenderType;
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
@@ -7,7 +8,11 @@ import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.forms.UIFormPalette;
 import mchorse.bbs_mod.ui.model_blocks.UIModelBlockPanel;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /** Host adapter for sampled time, viewport mode and entity placement. */
 public final class HostRenderAccess
@@ -43,6 +48,38 @@ public final class HostRenderAccess
         }
 
         return true;
+    }
+
+    /**
+     * The pose of the effect in the space of the editor scene, which is the one the editor camera looks at: the stack of the
+     * draw is the view of the camera, its position and then the transforms of the form, so the transforms are what is left
+     * after taking the view out and putting the position back. {@code null} when the draw has no stack.
+     */
+    public static BbsRenderBridge.FxTransform editorSceneTransform(FormRenderingContext context)
+    {
+        PoseStack stack = NativeBbsAccess.stack(context);
+
+        if (stack == null)
+        {
+            return null;
+        }
+
+        Camera camera = context.camera;
+        Matrix4f world = new Matrix4f().translation((float) camera.position.x, (float) camera.position.y, (float) camera.position.z)
+            .mul(new Matrix4f(camera.view).invert())
+            .mul(stack.last().pose());
+        Vector3f position = world.getTranslation(new Vector3f());
+        Quaternionf rotation = world.getUnnormalizedRotation(new Quaternionf());
+
+        return new BbsRenderBridge.FxTransform(position, rotation, world.getScale(new Vector3f()));
+    }
+
+    /** Draws the editor scene in the viewport that is being drawn, seen from the camera of the editor. */
+    public static void drawEditorScene(FormRenderingContext context, PhotonEditorScene scene)
+    {
+        Camera camera = context.camera;
+
+        scene.render(new Matrix4f(camera.view), camera.position.x, camera.position.y, camera.position.z);
     }
 
     public static Matrix4f world(FormRenderingContext context)

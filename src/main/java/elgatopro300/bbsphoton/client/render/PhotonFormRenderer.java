@@ -415,7 +415,12 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
 
     private void applyTransformAndUpdateRoot(FormRenderingContext context, IEntity iEntity)
     {
-        BbsRenderBridge.FxTransform transform = BbsRenderBridge.transform(context, this.form.transform.get());
+        BbsRenderBridge.FxTransform transform = this.scene == null ? null : HostRenderAccess.editorSceneTransform(context);
+
+        if (transform == null)
+        {
+            transform = BbsRenderBridge.transform(context, this.form.transform.get());
+        }
 
         if (this.dummyEntity != null)
         {
@@ -435,6 +440,11 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         }
 
         this.currentHandle.updateRoot(transform.position(), transform.rotation(), transform.scale());
+
+        if (this.scene != null)
+        {
+            HostRenderAccess.drawEditorScene(context, this.scene);
+        }
     }
 
     @Override
