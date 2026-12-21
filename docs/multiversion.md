@@ -1,6 +1,6 @@
 # Shared Photon addon sources
 
-Current build dependency: **CML 3.0 beta 12 from Modrinth (also the minimum version declared in the metadata)**, pinned by version ID and SHA-512 in `gradle/cml-hosts.json`. The build downloads and verifies the matching published host automatically. Earlier validation notes below describe the original migration.
+Current build dependency: **CML 3.0 beta 15 from Modrinth** (the metadata minimum is beta 12, set by `minimum` in the same file; the lists of a Photon form are timeline tracks only on a host with `IDynamicTrackContainer`, beta 15 or later), pinned by version ID and SHA-512 in `gradle/cml-hosts.json`. The build downloads and verifies the matching published host automatically. Earlier validation notes below describe the original migration.
 
 ## Scope and design
 

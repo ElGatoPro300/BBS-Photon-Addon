@@ -10,8 +10,8 @@ public class PhotonForm extends Form
 {
     public final ValueString photon_fx = new ValueString("photon_fx", "");
     public final ValueBoolean paused = new ValueBoolean("paused", false);
-    public final PhotonValueList<PhotonBinding> parameters = new PhotonValueList<>("photon_parameters", PhotonBinding::new);
-    public final PhotonValueList<PhotonAnchor> anchors = new PhotonValueList<>("photon_anchors", PhotonAnchor::new);
+    public final PhotonValueList<PhotonBinding> parameters = PhotonLists.create("photon_parameters", PhotonBinding::new);
+    public final PhotonValueList<PhotonAnchor> anchors = PhotonLists.create("photon_anchors", PhotonAnchor::new);
     public final ValueBoolean filmSync = new ValueBoolean("photon_film_sync", false);
     public final ValueBoolean speedOverride = new ValueBoolean("photon_speed_override", false);
     public final ValueFloat speed = new ValueFloat("photon_speed", 1F, 0F, 16F);
@@ -22,8 +22,8 @@ public class PhotonForm extends Form
     public final ValueBoolean postEnabled = new ValueBoolean("photon_post_enabled", false);
     public final ValueString postEffect = new ValueString("photon_post_effect", "");
     public final ValueFloat postWeight = new ValueFloat("photon_post_weight", 1F, 0F, 1F);
-    public final PhotonValueList<PhotonBinding> postParameters = new PhotonValueList<>("photon_post_parameters", PhotonBinding::new);
-    public final PhotonValueList<PhotonMaterialEntry> materials = new PhotonValueList<>("photon_materials", PhotonMaterialEntry::new);
+    public final PhotonValueList<PhotonBinding> postParameters = PhotonLists.create("photon_post_parameters", PhotonBinding::new);
+    public final PhotonValueList<PhotonMaterialEntry> materials = PhotonLists.create("photon_materials", PhotonMaterialEntry::new);
 
     public PhotonForm()
     {

@@ -7,4 +7,5 @@ ext.minecraftTarget = targets[selected]
 layout.buildDirectory = file("build/targets/${selected}")
 
 /* One source of truth for the published compile/runtime host and metadata minimum. */
-ext.cmlMinimumVersion = new JsonSlurper().parse(file("gradle/cml-hosts.json")).release
+def cmlHosts = new JsonSlurper().parse(file("gradle/cml-hosts.json"))
+ext.cmlMinimumVersion = cmlHosts.minimum ?: cmlHosts.release
