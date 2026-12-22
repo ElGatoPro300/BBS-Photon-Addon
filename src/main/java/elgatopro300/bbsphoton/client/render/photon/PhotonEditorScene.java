@@ -37,7 +37,7 @@ public final class PhotonEditorScene
     private PhotonEditorScene()
     {
         this.level = new DummyWorld();
-        this.manager = new PhotonParticleManager(FXSceneOptions.DEFAULT);
+        this.manager = NativeParticleHosts.createManager(FXSceneOptions.DEFAULT);
 
         NativeEditorSceneRenderer.attach(this.manager, this.level);
         this.level.setParticleManager(this.manager);

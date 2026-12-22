@@ -232,6 +232,9 @@ public final class PhotonRuntimeController
         this.simulatedTicks = 0L;
         this.executor.restart();
         FXRuntime current = this.executor.getRuntime();
+        /* The new emitters wait for the next tick of their host to be drawn; they are made active now, so that going back
+         * in time does not leave the effect missing for the frames until then */
+        NativeParticleHosts.flush(this.executor.getLevel(), current);
         if (position != null && current != null)
         {
             current.root.updatePos(position);
