@@ -29,6 +29,12 @@ public final class HostRenderAccess
         return false;
     }
 
+    /** This host has no preview clock in its form editor, so the addon keeps its own one. */
+    public static boolean addonPreviewClock()
+    {
+        return true;
+    }
+
     public static boolean editorClock(FormRenderingContext context)
     {
         return false;

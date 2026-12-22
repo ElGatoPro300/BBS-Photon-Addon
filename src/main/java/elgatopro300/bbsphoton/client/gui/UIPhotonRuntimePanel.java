@@ -61,7 +61,7 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
     public void startEdit(PhotonForm form)
     {
         super.startEdit(form);
-        this.previewClock.bind(this.editor);
+        this.previewClock.bind(this.editor, form);
         this.rebuild();
     }
 

@@ -95,7 +95,8 @@ public final class PhotonRuntimeController
     public void render(FormRenderingContext context, boolean paused)
     {
         boolean sync = this.synced();
-        float tick = Float.isFinite(HostRenderAccess.preview(context)) ? HostRenderAccess.preview(context) : HostRenderAccess.animation(context);
+        float preview = PhotonPreviewClocks.previewTick(this.form, context);
+        float tick = Float.isFinite(preview) ? preview : HostRenderAccess.animation(context);
         boolean sampled = Float.isFinite(tick);
         float offset = PhotonRuntimeParameters.finite(this.form.startOffset.get());
         float speed = this.form.speedOverride.get() ? this.form.speed.get() : 1F;

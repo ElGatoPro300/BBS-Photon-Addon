@@ -77,7 +77,7 @@ public class UIPhotonFormPanel extends UIFormPanel<PhotonForm>
     public void startEdit(PhotonForm form)
     {
         super.startEdit(form);
-        this.previewClock.bind(this.editor);
+        this.previewClock.bind(this.editor, form);
         
         this.pickEffect.label = L10n.lang("bbs_photon.ui.pick_effect");
         

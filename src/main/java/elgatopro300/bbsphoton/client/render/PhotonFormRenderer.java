@@ -28,6 +28,7 @@ import elgatopro300.bbsphoton.client.render.photon.IPhotonFxBridge;
 import elgatopro300.bbsphoton.client.render.photon.IPhotonFxHandle;
 import elgatopro300.bbsphoton.client.render.photon.PhotonEditorScene;
 import elgatopro300.bbsphoton.client.render.photon.PhotonFxBridge;
+import elgatopro300.bbsphoton.client.render.photon.PhotonPreviewClocks;
 import elgatopro300.bbsphoton.forms.PhotonForm;
 
 /**
@@ -157,6 +158,8 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         this.lastRenderTime = System.currentTimeMillis();
         IEntity iEntity = context.entity;
 
+        PhotonPreviewClocks.update(this.form, context);
+
         /* F7 exterior (HostRenderAccess.exterior()): BBS suppresses the in-UI form draw
          * but UIPickableFormRenderer still runs a PREVIEW pass for stencil picking on the
          * full-screen immersive viewport. That PREVIEW must not drive Photon FX, or it
@@ -192,7 +195,7 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         /* The preview of the form editor and the world are different places for the same effect: switching
          * from one to the other starts it again where it now belongs */
         boolean wantScene = HostRenderAccess.editorScene(context);
-        boolean wantClock = HostRenderAccess.editorClock(context);
+        boolean wantClock = HostRenderAccess.editorClock(context) || PhotonPreviewClocks.drives(this.form, context);
 
         if (wantScene != this.wantScene || wantClock != this.wantClock)
         {
@@ -304,7 +307,8 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         String effectId = this.form.photon_fx.get();
         long now = System.currentTimeMillis();
         boolean entityContext = context.type == FormRenderType.ENTITY;
-        boolean timelineContext = entityContext || Float.isFinite(HostRenderAccess.preview(context));
+        float previewTick = PhotonPreviewClocks.previewTick(this.form, context);
+        boolean timelineContext = entityContext || Float.isFinite(previewTick);
         boolean filmPlaying;
         boolean backwardSeeked = false;
         /* The form editor preview (modelRenderer) follows its own preview clock; the state of the film panel
@@ -313,7 +317,7 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
 
         if (timelineContext && iEntity != null)
         {
-            float timelineTick = Float.isFinite(HostRenderAccess.preview(context)) ? HostRenderAccess.preview(context) : HostRenderAccess.animation(context);
+            float timelineTick = Float.isFinite(previewTick) ? previewTick : HostRenderAccess.animation(context);
             int renderTick = Float.isFinite(timelineTick) ? (int) Math.floor(timelineTick) : iEntity.getAge();
             int previousTick = this.lastRenderTick;
 

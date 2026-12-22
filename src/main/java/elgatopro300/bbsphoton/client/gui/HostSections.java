@@ -9,6 +9,8 @@ import mchorse.bbs_mod.ui.forms.editors.forms.UIForm;
 import mchorse.bbs_mod.ui.framework.elements.UIElement;
 import mchorse.bbs_mod.ui.framework.elements.UISection;
 
+import elgatopro300.bbsphoton.forms.PhotonForm;
+
 /** Host-specific section construction, preserving labels and control bindings. */
 public final class HostSections
 {
@@ -37,7 +39,7 @@ public final class HostSections
             }
 
             @Override
-            public void bind(UIForm<?> editor)
+            public void bind(UIForm<?> editor, PhotonForm form)
             {
                 controls.setClock(editor.editor == null ? null : editor.editor.getPreviewClock());
                 section.setVisible(controls.hasClock());
@@ -50,6 +52,6 @@ public final class HostSections
     {
         UIElement element();
 
-        void bind(UIForm<?> editor);
+        void bind(UIForm<?> editor, PhotonForm form);
     }
 }

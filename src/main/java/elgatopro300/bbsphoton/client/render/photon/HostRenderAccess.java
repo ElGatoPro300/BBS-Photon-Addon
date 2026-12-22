@@ -8,11 +8,11 @@ import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.forms.UIFormPalette;
 import mchorse.bbs_mod.ui.model_blocks.UIModelBlockPanel;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 
 /** Host adapter for sampled time, viewport mode and entity placement. */
 public final class HostRenderAccess
@@ -55,6 +55,12 @@ public final class HostRenderAccess
      * plays on), so the effect is a function of that clock: it stops when the clock stops, restarts when it goes back and
      * catches up when it jumps ahead, as it does with the film clock.
      */
+    /** Whether this host has no preview clock in its form editor, so that the addon keeps its own one. */
+    public static boolean addonPreviewClock()
+    {
+        return false;
+    }
+
     public static boolean editorClock(FormRenderingContext context)
     {
         return context.modelRenderer && Float.isFinite(context.previewTick);
