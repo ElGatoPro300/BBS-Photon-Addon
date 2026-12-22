@@ -6,16 +6,16 @@ import mchorse.bbs_mod.settings.values.base.BaseValue;
 import mchorse.bbs_mod.settings.values.base.BaseValueNumber;
 import mchorse.bbs_mod.settings.values.core.ValueString;
 import mchorse.bbs_mod.settings.values.numeric.ValueBoolean;
-import mchorse.bbs_mod.settings.values.numeric.ValueInt;
 import mchorse.bbs_mod.ui.forms.editors.forms.UIForm;
 import mchorse.bbs_mod.ui.framework.elements.UIElement;
-import mchorse.bbs_mod.ui.framework.elements.buttons.UIButton;
+import mchorse.bbs_mod.ui.framework.elements.buttons.UIIcon;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIToggle;
 import mchorse.bbs_mod.ui.framework.elements.input.UIColor;
-import mchorse.bbs_mod.ui.framework.elements.input.UITrackpad;
 import mchorse.bbs_mod.ui.framework.elements.input.text.UITextbox;
 import mchorse.bbs_mod.ui.utils.UI;
+import mchorse.bbs_mod.ui.utils.icons.Icons;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +34,7 @@ import elgatopro300.bbsphoton.forms.PhotonMaterialSync;
  * material slot. Building the panel merges the effect's catalog into the form's entries; nothing is
  * removed, and the base panel builds it again when the effect may have changed. Editing a value enables its entry, so the instance draws it at once.
  */
-public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
+public class UIPhotonMaterialsPanel extends UIPhotonOptionsPanel
 {
     public UIPhotonMaterialsPanel(UIForm editor)
     {
@@ -53,7 +53,7 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
 
         if (effect.isBlank())
         {
-            this.options.add(UI.label(materialKey("no_effect")));
+            this.options.add(help(materialKey("no_effect")));
 
             return;
         }
@@ -64,7 +64,7 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
         {
             /* An effect that failed to load (or a target without a catalog) lists nothing: syncing then would
              * turn every saved entry into an orphan the user could delete, so the entries are left alone */
-            this.options.add(UI.label(materialKey("empty")));
+            this.options.add(help(materialKey("empty")));
 
             return;
         }
@@ -93,7 +93,7 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
 
             String id = descriptor.target() + "." + descriptor.slot();
             UIElement fields = sections.computeIfAbsent(id, key -> this.group(materialKey("slot")
-                .format(descriptor.objectName(), descriptor.slot() + 1, descriptor.materialLabel()), key).fields);
+                .format(descriptor.objectName(), descriptor.slot() + 1, descriptor.materialLabel()), key));
 
             this.row(fields, entry, descriptor);
         }
@@ -101,7 +101,13 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
 
     private void row(UIElement fields, PhotonMaterialEntry entry, PhotonMaterialDescriptor descriptor)
     {
-        UIToggle enabled = new UIToggle(IKey.constant(descriptor.variable()), entry.enabled.get(), toggle -> entry.enabled.set(toggle.getValue()));
+        UIToggle enabled = this.toggle(IKey.constant(descriptor.variable()), entry.enabled, () -> {});
+        UIIcon reset = new UIIcon(Icons.REFRESH, button ->
+        {
+            entry.setValue(descriptor.authored());
+            entry.enabled.set(false);
+            this.rebuild();
+        });
         Runnable enable = () ->
         {
             if (!entry.enabled.get())
@@ -112,32 +118,23 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
         };
 
         enabled.tooltip(key("enabled"));
-        fields.add(enabled);
+        reset.tooltip(materialKey("reset"));
+        fields.add(UI.row(enabled, reset));
         this.editors(fields, entry, descriptor, enable);
-        fields.add(new UIButton(materialKey("reset"), button ->
-        {
-            entry.setValue(descriptor.authored());
-            entry.enabled.set(false);
-            this.rebuild();
-        }));
     }
 
     /** The editors of an entry's typed Values; any edit enables the entry. */
     private void editors(UIElement fields, PhotonMaterialEntry entry, PhotonMaterialDescriptor descriptor, Runnable enable)
     {
-        List<BaseValue> components = entry.getComponents();
+        List<BaseValueNumber<?>> numbers = new ArrayList<>();
 
-        for (BaseValue component : components)
+        for (BaseValue component : entry.getComponents())
         {
             String id = component.getId();
 
             if (component instanceof ValueBoolean flag)
             {
-                fields.add(new UIToggle(key("value"), flag.get(), toggle ->
-                {
-                    flag.set(toggle.getValue());
-                    enable.run();
-                }));
+                fields.add(this.toggle(key("value"), flag, enable));
             }
             else if ("color".equals(id) && PhotonColors.is(component))
             {
@@ -148,66 +145,55 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
                 }).withAlpha();
 
                 control.setColor(PhotonColors.get(component));
-                this.field(fields, "value", control);
+                this.field(fields, key("value"), control);
             }
             else if (component instanceof ValueString text)
             {
-                UITextbox control = new UITextbox(512, value ->
-                {
-                    text.set(value);
-                    enable.run();
-                });
-
-                control.setText(text.get());
-                fields.add(UI.label(materialKey("texture")), control);
-
-                /* A sprite names a sprite of an atlas, not a texture file, so it keeps the text box only */
-                if (!"sprite".equals(descriptor.materialType()))
-                {
-                    fields.add(new UIButton(materialKey("pick_texture"), button -> this.choose(materialKey("textures"),
-                        PhotonTextureCatalog.list(), location ->
-                        {
-                            text.set(location);
-                            enable.run();
-                            control.setText(location);
-                        })));
-                }
+                this.texture(fields, text, descriptor, enable);
+            }
+            else if ("intensity".equals(id) && component instanceof BaseValueNumber<?> number)
+            {
+                this.field(fields, materialKey("intensity"), this.trackpad(number, enable));
             }
             else if (component instanceof BaseValueNumber<?> number)
             {
-                fields.add(UI.label(this.componentLabel(id, components.size())), this.trackpad(number, enable));
+                numbers.add(number);
             }
+        }
+
+        if (!numbers.isEmpty())
+        {
+            this.numbers(fields, numbers, enable);
         }
     }
 
-    private UITrackpad trackpad(BaseValueNumber<?> number, Runnable enable)
+    private void texture(UIElement fields, ValueString text, PhotonMaterialDescriptor descriptor, Runnable enable)
     {
-        UITrackpad control = new UITrackpad(value ->
+        UITextbox control = new UITextbox(512, value ->
         {
-            HostEditorAccess.setNumber(number, value);
+            text.set(value);
             enable.run();
         });
 
-        if (number instanceof ValueInt)
+        control.setText(text.get());
+
+        /* A sprite names a sprite of an atlas, not a texture file, so it keeps the text box only */
+        if ("sprite".equals(descriptor.materialType()))
         {
-            control.integer();
+            this.field(fields, materialKey("texture"), control);
+
+            return;
         }
 
-        control.limit(number.getMin().doubleValue(), number.getMax().doubleValue());
-        control.setValue(number.get().doubleValue());
-
-        return control;
-    }
-
-    /** "Value" for a single number, the axis for vectors, "Intensity" for the HDR colour's second track. */
-    private IKey componentLabel(String id, int count)
-    {
-        if ("intensity".equals(id))
+        UIIcon pick = new UIIcon(Icons.SEARCH, button -> this.choose(materialKey("textures"), PhotonTextureCatalog.list(), text.get(), location ->
         {
-            return materialKey("intensity");
-        }
+            text.set(location);
+            enable.run();
+            control.setText(location);
+        }));
 
-        return count == 1 ? key("value") : key(id);
+        pick.tooltip(materialKey("pick_texture"));
+        this.field(fields, materialKey("texture"), UI.row(control, pick));
     }
 
     private void unsupported(List<PhotonMaterialSnapshot.Unsupported> unsupported)
@@ -217,7 +203,7 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
             return;
         }
 
-        UIElement fields = this.group(materialKey("unsupported"), "unsupported").fields;
+        UIElement fields = this.foldedGroup(materialKey("unsupported"), "unsupported");
 
         for (PhotonMaterialSnapshot.Unsupported item : unsupported)
         {
@@ -228,7 +214,7 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
             };
             String variable = item.variable().isEmpty() ? item.materialType() : item.variable();
 
-            fields.add(UI.label(materialKey("unsupported_row").format(item.objectName(), item.slot() + 1, variable,
+            fields.add(help(materialKey("unsupported_row").format(item.objectName(), item.slot() + 1, variable,
                 materialKey("reason." + reason).get())));
         }
     }
@@ -241,14 +227,16 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
             return;
         }
 
-        UIElement fields = this.group(materialKey("orphans"), "orphans").fields;
+        UIElement fields = this.group(materialKey("orphans"), "orphans");
 
-        fields.add(UI.label(materialKey("orphans_help")));
+        fields.add(help(materialKey("orphans_help")));
 
         for (PhotonMaterialEntry orphan : orphans)
         {
-            fields.add(UI.label(materialKey("orphan_row").format(orphan.objectName.get(), orphan.slot.get() + 1, orphan.variable.get())));
-            fields.add(new UIButton(key("remove"), button -> this.removeEntry(this.form.materials, orphan)));
+            fields.add(UI.row(
+                UI.label(materialKey("orphan_row").format(orphan.objectName.get(), orphan.slot.get() + 1, orphan.variable.get()), 20, 0).labelAnchor(0F, 0.5F),
+                this.removeIcon(() -> this.removeEntry(this.form.materials, orphan))
+            ));
         }
     }
 }

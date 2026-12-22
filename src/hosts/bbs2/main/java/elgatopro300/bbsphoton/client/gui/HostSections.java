@@ -26,6 +26,16 @@ public final class HostSections
         return section;
     }
 
+    /** A section that is folded until the user opens it. */
+    public static UISection createFolded(IKey title, String id)
+    {
+        UISection section = create(title, id);
+
+        section.setExpanded(false);
+
+        return section;
+    }
+
     /** This host has no preview clock in its form editor: the controls are the ones of the addon, on a clock of the addon. */
     public static PreviewClock previewClock()
     {

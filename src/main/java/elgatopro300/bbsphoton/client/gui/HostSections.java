@@ -24,6 +24,12 @@ public final class HostSections
         return new UISection(title, fields).stateId(id);
     }
 
+    /** A section that is folded until the user opens it. */
+    public static UISection createFolded(IKey title, String id)
+    {
+        return create(title, id).fallbackExpanded(false);
+    }
+
     /** The preview clock section of this host, or {@code null} where the host has no such clock. */
     public static PreviewClock previewClock()
     {

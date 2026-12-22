@@ -37,6 +37,8 @@ public class UIPhotonFormPanel extends UIFormPanel<PhotonForm>
             }
         });
         
+        this.paused.tooltip(L10n.lang("bbs_photon.ui.paused_help"));
+
         this.previewClock.addTo(this.options);
         this.options.add(HostSections.create(L10n.lang("bbs_photon.ui.panel_title"), "bbs_photon.effect", this.pickEffect, this.paused));
     }

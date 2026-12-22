@@ -12,6 +12,7 @@ import mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeTrackLayo
 import java.util.Comparator;
 import java.util.List;
 
+import elgatopro300.bbsphoton.forms.PhotonBinding;
 import elgatopro300.bbsphoton.forms.PhotonForm;
 import elgatopro300.bbsphoton.forms.PhotonMaterialEntry;
 
@@ -73,6 +74,11 @@ public final class CmlTrackGroups
                 case "offset" -> "bbs.ui.camera.panels.offset";
                 default -> "bbs_photon.runtime.value";
             };
+
+            if ("x".equals(field) && sheet.property.getParent() instanceof PhotonBinding binding && !binding.hasTrack("y"))
+            {
+                label = "bbs_photon.runtime.value";
+            }
         }
 
         int color = switch (entry.group())
@@ -142,6 +148,10 @@ public final class CmlTrackGroups
             case "intensity", "texture" -> "bbs_photon.materials." + field;
             default -> "bbs_photon.runtime.value";
         };
+        if ("x".equals(field) && entry.getComponents().size() == 1)
+        {
+            label = "bbs_photon.runtime.value";
+        }
         String group = MATERIAL_GROUP + sanitize(entry.target.get()) + "." + entry.slot.get();
         return new TrackPresentation(sheet.id, label, MATERIAL_COLOR, group, "bbs_photon.materials.title", "",
             100 + index * 8 + component);
