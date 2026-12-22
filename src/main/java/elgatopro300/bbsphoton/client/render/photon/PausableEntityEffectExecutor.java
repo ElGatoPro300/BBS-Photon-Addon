@@ -49,7 +49,21 @@ public class PausableEntityEffectExecutor extends EntityEffectExecutor implement
             this.seededRandom = this.controller.useSeed() ? RandomSource.create(this.controller.seed()) : null;
         }
         FXRuntime previous = this.getRuntime();
-        super.start();
+        if (this.controller != null)
+        {
+            this.controller.setStarting(true);
+        }
+        try
+        {
+            super.start();
+        }
+        finally
+        {
+            if (this.controller != null)
+            {
+                this.controller.setStarting(false);
+            }
+        }
         FXRuntime runtime = this.getRuntime();
 
         if (runtime == null || runtime == previous || !(runtime.getRoot() instanceof FXObject root))

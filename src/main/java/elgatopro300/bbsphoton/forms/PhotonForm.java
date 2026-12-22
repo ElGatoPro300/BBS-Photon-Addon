@@ -39,7 +39,8 @@ public class PhotonForm extends Form
         this.add(this.startOffset);
         this.add(this.fixedSeed);
         this.add(this.seed);
-        this.add(this.signals);
+        /* A switch for other mods, not something to animate */
+        this.add(this.signals.invisible());
         this.add(this.postEnabled);
         this.add(this.postEffect);
         this.add(this.postWeight);

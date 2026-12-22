@@ -7,7 +7,7 @@ Client UI that edits `PhotonForm` Values and customizes film keyframe editing fo
 | Class | Role |
 |-------|------|
 | `UIPhotonForm` | `UIForm<PhotonForm>` — registers default panel + standard form panels |
-| `UIPhotonFormPanel` | Effect tab: effect picker, freeze, clock, speed and seed, and the signals and diagnostics (folded) |
+| `UIPhotonFormPanel` | Effect tab: effect picker, freeze, clock, speed and seed, and the signals of the effect and diagnostics (folded) |
 | `UIPhotonOptionsPanel` | Base of the tabs that depend on the effect: when they are built again, and the widgets they share |
 | `UIPhotonBindingsPanel` | Base of the tabs with a list of bindings (a property and the value it is given) |
 | `UIPhotonObjectsPanel` | Objects tab: the properties of the objects of the effect (parameters) and the part of the model they follow (anchors) |

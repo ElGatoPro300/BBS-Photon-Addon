@@ -30,6 +30,9 @@ public final class PhotonRuntimeController
      * caught up shows a part of the effect, which reads as the effect blinking. The bound only keeps a jump of many minutes from
      * stalling the game; the rest is caught up in the next frames */
     private static final int MAX_STEPS_PER_FRAME = 20000;
+    /* A clock that moves on by up to this many ticks in a frame is playing (a low frame rate, a speed over 1) and gives the signals it goes
+     * through; a longer step is a jump, which gives none */
+    private static final long MAX_PLAYED_STEPS = 10L;
     private final PausableEntityEffectExecutor executor;
     private final PhotonForm form;
     /* The effect follows the preview clock of the form editor, as it follows the film clock with film sync */
@@ -39,8 +42,11 @@ public final class PhotonRuntimeController
     private final PhotonObjectAnchors anchors = new PhotonObjectAnchors();
     private final PhotonPostEffects postEffects = new PhotonPostEffects();
     private final ArrayDeque<String> signals = new ArrayDeque<>();
+    private final SignalDispatch signalDispatch = new SignalDispatch();
+    /* Photon gives the signals of the first tick while the effect starts, before it is known whether it starts there or is on its way to a later time */
+    private final List<Runnable> startSignals = new ArrayList<>();
+    private boolean starting;
     private boolean simulating;
-    private boolean dispatchSimulation;
     private boolean sampledBefore;
     private boolean initialized;
     private boolean previousSync;
@@ -131,6 +137,13 @@ public final class PhotonRuntimeController
         this.initialized = true;
         long target = (long) Math.floor(Math.max(0D, (sync && sampled ? tick * speed : 0D) + offset));
         boolean liveStep = this.sampledBefore && !changed && !paused && target - this.simulatedTicks == 1L;
+        long steps = target - this.simulatedTicks;
+        boolean played = !changed && !paused && steps > 0L && steps <= MAX_PLAYED_STEPS;
+        if (!this.sampledBefore && !paused && target <= MAX_PLAYED_STEPS)
+        {
+            this.startSignals.forEach(Runnable::run);
+        }
+        this.startSignals.clear();
         if (!this.form.paused.get() || !this.sampledBefore)
         {
             this.targetTicks = target;
@@ -142,7 +155,7 @@ public final class PhotonRuntimeController
         boolean catchingUp = this.simulatedTicks < this.targetTicks;
         if (catchingUp)
         {
-            this.advance(liveStep);
+            this.advance(liveStep, played);
         }
         FXRuntime runtime = this.executor.getRuntime();
         if (runtime == null)
@@ -156,7 +169,7 @@ public final class PhotonRuntimeController
         {
             runtime.setRate(this.form.speedOverride.get() ? speed : 1F);
         }
-        runtime.timelinePlayer.setSignalDispatch(this.form.signals.get() && !catchingUp && !paused);
+        this.signalDispatch.set(runtime.timelinePlayer, this.form.signals.get() && !paused && (played || !catchingUp));
         runtime.timelinePlayer.setAudioDispatch(!catchingUp && !paused && !controlled);
         this.beforeEvaluation();
         this.afterEvaluation();
@@ -230,6 +243,9 @@ public final class PhotonRuntimeController
         this.materials.clear();
         this.simulatedTicks = 0L;
         this.executor.restart();
+        /* Going back in time is not a new start of the effect */
+        this.startSignals.clear();
+        this.signalDispatch.renew();
         FXRuntime current = this.executor.getRuntime();
         /* The new emitters wait for the next tick of their host to be drawn; they are made active now, so that going back
          * in time does not leave the effect missing for the frames until then */
@@ -242,7 +258,7 @@ public final class PhotonRuntimeController
         }
     }
 
-    private void advance(boolean live)
+    private void advance(boolean live, boolean played)
     {
         FXRuntime runtime = this.executor.getRuntime();
         if (runtime == null)
@@ -250,8 +266,7 @@ public final class PhotonRuntimeController
             return;
         }
         this.simulating = true;
-        this.dispatchSimulation = live;
-        runtime.timelinePlayer.setSignalDispatch(live && this.form.signals.get());
+        this.signalDispatch.set(runtime.timelinePlayer, played && this.form.signals.get());
         runtime.timelinePlayer.setAudioDispatch(live);
         this.executor.setPaused(false);
         runtime.setRate(1F);
@@ -277,15 +292,25 @@ public final class PhotonRuntimeController
         {
             PhotonParticleManager.setFastSimulation(false);
             this.simulating = false;
-            this.dispatchSimulation = false;
             this.executor.setPaused(true);
         }
     }
 
+    public void setStarting(boolean starting)
+    {
+        this.starting = starting;
+    }
+
     public void signal(String channel, String name, CompoundTag data, double time)
     {
-        if (!this.initialized || !this.form.signals.get() || this.simulating && !this.dispatchSimulation)
+        if (!this.form.signals.get())
         {
+            return;
+        }
+        if (this.starting)
+        {
+            this.startSignals.add(() -> this.signal(channel, name, data, time));
+
             return;
         }
         String summary = time + " | " + channel + " | " + name;

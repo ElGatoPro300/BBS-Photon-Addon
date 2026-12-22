@@ -34,7 +34,6 @@ public final class CmlTrackGroups
         new Entry("photon_start_offset", "bbs_photon.runtime.offset", "playback", "bbs_photon.runtime.playback", 5),
         new Entry("photon_fixed_seed", "bbs_photon.runtime.fixed_seed", "playback", "bbs_photon.runtime.playback", 6),
         new Entry("photon_seed", "bbs_photon.runtime.seed", "playback", "bbs_photon.runtime.playback", 7),
-        new Entry("photon_signals", "bbs_photon.runtime.signals", "playback", "bbs_photon.runtime.playback", 8),
         new Entry("photon_post_enabled", "bbs_photon.runtime.enabled", "post", "bbs_photon.runtime.post", 9),
         new Entry("photon_post_effect", "bbs_photon.runtime.effect", "post", "bbs_photon.runtime.post", 10),
         new Entry("photon_post_weight", "bbs_photon.runtime.weight", "post", "bbs_photon.runtime.post", 11),
