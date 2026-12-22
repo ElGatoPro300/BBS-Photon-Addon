@@ -44,6 +44,7 @@ import elgatopro300.bbsphoton.forms.PhotonValueList;
 public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
 {
     private final String section;
+    private final PreviewClockSection previewClock = new PreviewClockSection();
 
     public UIPhotonRuntimePanel(UIForm editor, String section)
     {
@@ -60,12 +61,14 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
     public void startEdit(PhotonForm form)
     {
         super.startEdit(form);
+        this.previewClock.bind(this.editor);
         this.rebuild();
     }
 
     protected void rebuild()
     {
         this.options.removeAll();
+        this.previewClock.addTo(this.options);
         this.build();
         this.resize();
     }

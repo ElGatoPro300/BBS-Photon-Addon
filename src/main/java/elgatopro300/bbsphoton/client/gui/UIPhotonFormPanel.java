@@ -19,6 +19,8 @@ public class UIPhotonFormPanel extends UIFormPanel<PhotonForm>
     public UIButton pickEffect;
     public UIToggle paused;
 
+    private final PreviewClockSection previewClock = new PreviewClockSection();
+
     public UIPhotonFormPanel(UIForm editor)
     {
         super(editor);
@@ -33,6 +35,7 @@ public class UIPhotonFormPanel extends UIFormPanel<PhotonForm>
             }
         });
         
+        this.previewClock.addTo(this.options);
         this.options.add(HostSections.create(L10n.lang("bbs_photon.ui.panel_title"), "bbs_photon.effect", this.pickEffect, this.paused));
     }
     
@@ -74,6 +77,7 @@ public class UIPhotonFormPanel extends UIFormPanel<PhotonForm>
     public void startEdit(PhotonForm form)
     {
         super.startEdit(form);
+        this.previewClock.bind(this.editor);
         
         this.pickEffect.label = L10n.lang("bbs_photon.ui.pick_effect");
         
