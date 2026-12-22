@@ -41,7 +41,9 @@ def main():
     for source_root in roots:
         for path in sorted(source_root.rglob('*.java')):
             relative = path.relative_to(source_root)
-            if args.host == 'bbs2' and path.name in {'ParticleClientRegistration.java', 'PhotonClientRegistration.java', 'UIPhotonFxKeyframeFactory.java'}:
+            if args.host == 'bbs2' and path.name in {'ParticleClientRegistration.java', 'PhotonClientRegistration.java', 'UIPhotonFxKeyframeFactory.java',
+                                           'PhotonKeyframeEditors.java', 'PhotonKeyframes.java', 'UIPhotonColorKeyframeFactory.java',
+                                           'UIPhotonPickerKeyframeFactory.java'}:
                 continue
             if '/compat/cml/' in '/' + relative.as_posix() or '/mixin/' in '/' + relative.as_posix() or '/compat/host/' in '/' + relative.as_posix():
                 continue

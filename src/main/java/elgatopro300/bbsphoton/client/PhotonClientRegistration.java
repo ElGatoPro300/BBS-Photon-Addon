@@ -11,6 +11,7 @@ import mchorse.bbs_mod.resources.Link;
 
 import java.util.List;
 
+import elgatopro300.bbsphoton.client.gui.PhotonKeyframeEditors;
 import elgatopro300.bbsphoton.client.gui.UIPhotonForm;
 import elgatopro300.bbsphoton.client.gui.UIPhotonFxKeyframeFactory;
 import elgatopro300.bbsphoton.client.render.PhotonFormRenderer;
@@ -47,6 +48,7 @@ public abstract class PhotonClientRegistration implements BBSAddonMod
     public void registerKeyframes(RegisterKeyframeEditorsEvent event)
     {
         event.<String>registerProperty("photon_fx", UIPhotonFxKeyframeFactory::new);
+        PhotonKeyframeEditors.register(event);
     }
 
     @Subscribe

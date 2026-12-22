@@ -79,3 +79,17 @@ All 22 languages listed in CML 3.0's `assets/bbs/assets/languages.json` are bund
 - Form Values: [photon-form.md](photon-form.md)
 - Registration: [bbs-addon-hooks.md](bbs-addon-hooks.md)
 - Preview draw: [photon-renderer.md](photon-renderer.md)
+
+## Keyframe editors of the tracks
+
+A track gets the editor of what it holds, not the one of how it is stored (`PhotonKeyframeEditors`, CML and FS):
+
+| Track | Editor |
+|---|---|
+| `photon_fx` | text + effect picker |
+| `photon_post_effect` | text + post effect picker (same list as the Post tab) |
+| `color` of a parameter or of a material variable (stored as an ARGB integer) | colour picker with alpha |
+| `texture` of a material variable (not a sprite) | text + texture picker |
+| the rest | the host editor of their type (number, toggle, transform...) |
+
+The names `color` and `texture` are shared with tracks of other forms, so those two editors check that the keyframe is on a Photon form and of the expected storage type, and decline otherwise. The seed (`photon_seed`, a long) needs the long editor that CML added after beta 15 (`UILongKeyframeFactory`); on older hosts that track has no editor. The attachment track of an anchor is still a plain text box (its picker needs the entity of the editor).
