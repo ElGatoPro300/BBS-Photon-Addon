@@ -1,6 +1,7 @@
 package elgatopro300.bbsphoton.client.render.photon;
 
 import mchorse.bbs_mod.camera.Camera;
+import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.film.BaseFilmController;
 import mchorse.bbs_mod.forms.renderers.FormRenderType;
 import mchorse.bbs_mod.forms.renderers.FormRenderingContext;
@@ -17,6 +18,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 /** Host adapter for sampled time, viewport mode and entity placement. */
 public final class HostRenderAccess
 {
+    /** Whether the form is drawn to cast a shadow (of a shader pack or of another mod), so its stack looks from the light and not from the camera. */
+    public static boolean shadowPass()
+    {
+        return BBSRendering.isIrisShadowPass() || BBSRendering.isExternalShadowPass();
+    }
+
     public static boolean exterior()
     {
         return UIModelBlockPanel.toggleRendering;

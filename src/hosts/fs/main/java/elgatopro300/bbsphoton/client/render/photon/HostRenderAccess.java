@@ -1,6 +1,7 @@
 package elgatopro300.bbsphoton.client.render.photon;
 
 import mchorse.bbs_mod.BBSModClient;
+import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.film.BaseFilmController;
 import mchorse.bbs_mod.film.replays.Replay;
 import mchorse.bbs_mod.forms.entities.IEntity;
@@ -16,6 +17,12 @@ import org.joml.Matrix4f;
 /** Host adapter for sampled time, viewport mode and entity placement. */
 public final class HostRenderAccess
 {
+    /** Whether the form is drawn to cast a shadow (of a shader pack), so its stack looks from the light and not from the camera. */
+    public static boolean shadowPass()
+    {
+        return BBSRendering.isIrisShadowPass();
+    }
+
     public static boolean exterior()
     {
         Object menu = BbsRenderBridge.currentMenu();

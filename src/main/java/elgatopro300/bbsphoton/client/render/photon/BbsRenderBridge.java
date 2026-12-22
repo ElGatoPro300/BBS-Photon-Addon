@@ -46,12 +46,9 @@ public final class BbsRenderBridge
 
         if (stack != null)
         {
-            Matrix4f matrix = new Matrix4f(stack.last().pose());
-
-            if (context.type == FormRenderType.PREVIEW || context.modelRenderer)
-            {
-                matrix = new Matrix4f().rotation(camera.rotation()).mul(matrix);
-            }
+            Matrix4f matrix = context.type == FormRenderType.PREVIEW || context.modelRenderer
+                ? new Matrix4f().rotation(camera.rotation()).mul(stack.last().pose())
+                : NativeBbsAccess.fromCamera(stack);
 
             /* CML's FormRenderer already applies the form, overlay and bodypart transforms. */
             matrix.getTranslation(position);

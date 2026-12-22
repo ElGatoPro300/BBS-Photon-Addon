@@ -161,6 +161,13 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         }
 
         this.lastRenderTime = System.currentTimeMillis();
+
+        /* The pass of the camera places and drives the effect: a shadow pass would take it to where the light sees it */
+        if (HostRenderAccess.shadowPass())
+        {
+            return;
+        }
+
         IEntity iEntity = context.entity;
 
         PhotonPreviewClocks.update(this.form, context);
