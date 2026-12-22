@@ -11,6 +11,7 @@ import org.joml.Vector3f;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 import com.lowdragmc.photon.client.fx.EntityEffectExecutor;
@@ -20,12 +21,16 @@ import com.lowdragmc.photon.client.gameobject.FXObject;
 import com.lowdragmc.photon.client.gameobject.IFXObject;
 import com.lowdragmc.photon.client.postfx.runtime.PostEffectStack;
 
-/** Full-runtime pause for Photon 2.2.8, including timeline, lights and fog objects. */
-public class PausableEntityEffectExecutor extends EntityEffectExecutor
+/**
+ * Full-runtime pause for Photon 2.2.8, including timeline, lights and fog objects. As a {@link BooleanSupplier} it answers whether the
+ * effect is frozen, which {@link FrozenEffects} asks: every host has its own copy of this class, so the drawing cannot ask for it by type.
+ */
+public class PausableEntityEffectExecutor extends EntityEffectExecutor implements BooleanSupplier
 {
     private final Map<FXObject, Integer> pausedDelays = new IdentityHashMap<>();
 
     private boolean paused;
+    private boolean frozen;
     private float resumeRate = 1F;
     private float resumeRootScale = 1F;
     private PhotonRuntimeController controller;
@@ -105,6 +110,18 @@ public class PausableEntityEffectExecutor extends EntityEffectExecutor
     public boolean isPaused()
     {
         return this.paused;
+    }
+
+    /** Frozen is not the same as paused: with film sync the effect is also paused between the ticks of a film that plays. */
+    public void setFrozen(boolean frozen)
+    {
+        this.frozen = frozen;
+    }
+
+    @Override
+    public boolean getAsBoolean()
+    {
+        return this.frozen;
     }
 
     public void setController(PhotonRuntimeController controller)

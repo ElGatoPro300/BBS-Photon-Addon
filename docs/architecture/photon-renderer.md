@@ -63,7 +63,14 @@ Going back to an earlier time restarts the runtime and simulates it again up to 
 
 ### A frozen effect shows its own tick
 
-Every `ParticleEmitter` tick starts with `syncOrigin()` on its particles (where it was = where it is), so after a tick a particle holds the last two states and is drawn between them by the part of the tick the game is at. While the effect plays that is the smooth motion; while the clock is stopped the part keeps changing, so a paused effect kept moving between two ticks. Photon's own timeline avoids it (its manager adds no partial tick when it is not playing). `PhotonRuntimeController.settle` does the same without touching the renderer: when the effect is known to be frozen (a jump of the clock, or a sampled tick that has not moved for 120 ms) every particle of every `ParticleEmitter` takes its present state as its origin. Trail and beam emitters keep no particle list the addon can reach, so they are not settled.
+What Photon draws depends on the part of the tick the game is at. While the effect plays that is the smooth motion; while its clock is stopped that part keeps going from 0 to 1, so a frozen effect kept moving inside one tick. Two things depend on it:
+
+- **The state between two ticks** (position, colour): every object takes its present state as its origin at the start of its tick, and a paused object is still ticked by its host, so this settles by itself within a tick. `PhotonRuntimeController.settle` does it at once for the particles of a `ParticleEmitter`.
+- **What is worked out for the time of the frame**: the width, emission and UVs of a beam, the fading of the tails and the UVs of a trail, the size or UVs over the lifetime of a particle. No state of the object can hold it still.
+
+Photon's own timeline has neither, since its manager passes no part of the tick when it is not playing. The addon does the same per effect: `settle` tells the executor that the effect is frozen (it is paused, the clock jumped, or a sampled tick has not moved for 120 ms), and `FrozenDrawMixin` draws the objects of a frozen effect with a part of 0. On 1.21.1 it wraps `RenderPassPipeline.renderQueuedPasses`, which draws the particles of every effect with the same pass at once, so the frozen ones are drawn apart from the live ones; on 26.1 each emitter gets the part on its own (`Emitter.extractBatches`). The mixin config is optional (`required: false`, `defaultRequire: 0`): with a Photon that changed those methods the effect is only drawn as before.
+
+Photon stops its lights and Ara trails by the speed of the object. That cannot be used for the rest, because with film sync the speed is also zero between the ticks of a film that plays. Shaders that read the time of the world keep running while frozen, unless one of their variables is enabled in the Materials tab (then they are drawn at the time of the effect).
 
 ### Seeking back without a gap
 

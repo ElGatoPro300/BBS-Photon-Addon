@@ -7,6 +7,7 @@ import mchorse.bbs_mod.utils.keyframes.factories.KeyframeFactories;
 
 import com.lowdragmc.photon.client.postfx.PhotonPostFX;
 import elgatopro300.bbsphoton.client.render.photon.PhotonTextureCatalog;
+import elgatopro300.bbsphoton.forms.PhotonAnchor;
 import elgatopro300.bbsphoton.forms.PhotonMaterialEntry;
 
 /**
@@ -27,6 +28,18 @@ public final class PhotonKeyframeEditors
         event.<String>registerProperty("photon_post_effect", (keyframe, editor) -> new UIPhotonPickerKeyframeFactory(keyframe, editor,
             L10n.lang("bbs_photon.runtime.pick_effect"), L10n.lang("bbs_photon.runtime.effect"),
             () -> PhotonPostFX.listEffectPaths().stream().map(path -> path.replace(" (fullscreen)", "")).toList()));
+        event.<String>registerProperty("attachment", (keyframe, editor) ->
+        {
+            UIKeyframeSheet sheet = PhotonKeyframes.sheet(keyframe, editor);
+
+            if (sheet == null || !(sheet.property.getParent() instanceof PhotonAnchor) || keyframe.getFactory() != KeyframeFactories.STRING)
+            {
+                return null;
+            }
+
+            return new UIPhotonPickerKeyframeFactory(keyframe, editor, L10n.lang("bbs_photon.runtime.pick_attachment"),
+                L10n.lang("bbs_photon.runtime.attachment"), () -> PhotonAttachments.list(PhotonKeyframes.form(sheet), editor));
+        });
         event.<String>registerProperty("texture", (keyframe, editor) ->
         {
             UIKeyframeSheet sheet = PhotonKeyframes.sheet(keyframe, editor);

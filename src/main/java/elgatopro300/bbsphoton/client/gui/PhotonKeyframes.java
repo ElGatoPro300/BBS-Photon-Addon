@@ -27,11 +27,17 @@ final class PhotonKeyframes
 
         UIKeyframeSheet sheet = editor.getGraph().getSheet(keyframe);
 
-        for (BaseValue value = sheet == null ? null : sheet.property; value != null; value = value.getParent())
+        return sheet == null || form(sheet) == null ? null : sheet;
+    }
+
+    /** The Photon form the track is of. */
+    static PhotonForm form(UIKeyframeSheet sheet)
+    {
+        for (BaseValue value = sheet.property; value != null; value = value.getParent())
         {
-            if (value instanceof PhotonForm)
+            if (value instanceof PhotonForm form)
             {
-                return sheet;
+                return form;
             }
         }
 

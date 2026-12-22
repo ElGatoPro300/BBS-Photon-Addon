@@ -1,7 +1,5 @@
 package elgatopro300.bbsphoton.client.gui;
 
-import mchorse.bbs_mod.forms.FormUtils;
-import mchorse.bbs_mod.forms.FormUtilsClient;
 import mchorse.bbs_mod.l10n.L10n;
 import mchorse.bbs_mod.l10n.keys.IKey;
 import mchorse.bbs_mod.ui.forms.editors.forms.UIForm;
@@ -10,7 +8,6 @@ import mchorse.bbs_mod.ui.framework.elements.buttons.UIButton;
 import mchorse.bbs_mod.ui.framework.elements.input.UIPropTransform;
 import mchorse.bbs_mod.ui.utils.UI;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import elgatopro300.bbsphoton.forms.PhotonAnchor;
@@ -114,10 +111,8 @@ public class UIPhotonObjectsPanel extends UIPhotonBindingsPanel
 
     private void pickAttachment(PhotonAnchor entry)
     {
-        List<String> names = new ArrayList<>(FormUtilsClient.getRenderer(FormUtils.getRoot(this.form))
-            .collectMatrices(HostEditorAccess.entity(this.editor), 0F).keySet());
+        List<String> names = PhotonAttachments.list(this.form, HostEditorAccess.entity(this.editor));
 
-        names.sort(String::compareToIgnoreCase);
         this.choose(key("pick_attachment"), names, entry.attachment.get(), name ->
         {
             entry.attachment.set(name);

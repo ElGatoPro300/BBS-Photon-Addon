@@ -1,0 +1,11 @@
+{
+    "required": false,
+    "package": "elgatopro300.bbsphoton.mixin.photon",
+    "compatibilityLevel": "JAVA_21",
+    "client": [
+        "FrozenDrawMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 0
+    }
+}

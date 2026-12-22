@@ -151,7 +151,7 @@ public final class PhotonRuntimeController
             return;
         }
         boolean controlled = sync && sampled;
-        this.settle(runtime, controlled, tick, catchingUp && !liveStep);
+        this.settle(runtime, controlled, tick, catchingUp && !liveStep, controlled ? this.form.paused.get() : paused);
         this.executor.setPaused(paused || controlled || this.simulatedTicks < this.targetTicks);
         if (!this.executor.isPaused())
         {
@@ -170,38 +170,38 @@ public final class PhotonRuntimeController
     }
 
     /**
-     * A frozen effect must show its own tick, not a blend of the last two: a particle draws between where it was and where it
-     * is, by the part of the tick that the game is at, and that part keeps changing while the clock is stopped, so the effect
-     * seemed to play between two ticks forever. Photon's timeline has no such part when it is paused. Once the effect is known
-     * to be frozen (a jump of the clock, or a tick that has not moved for a moment) each particle takes its present state as
-     * where it was.
+     * A frozen effect must show its own tick, not a blend of the last two. What is drawn depends on the part of the tick that the
+     * game is at, and that part keeps changing while the clock is stopped, so the effect seemed to play between two ticks forever.
+     * Photon's timeline has no such part when it is paused. Once the effect is known to be frozen (it is paused, the clock jumped,
+     * or its tick has not moved for a moment) it is drawn without it ({@link FrozenEffects}), and each particle takes its present
+     * state as where it was.
      */
-    private void settle(FXRuntime runtime, boolean controlled, float tick, boolean jumped)
+    private void settle(FXRuntime runtime, boolean controlled, float tick, boolean jumped, boolean paused)
     {
         long now = System.nanoTime();
 
         if (!controlled)
         {
             this.previousTick = Float.NaN;
-            this.settled = false;
-
-            return;
         }
-
-        if (Float.compare(tick, this.previousTick) != 0)
+        else if (Float.compare(tick, this.previousTick) != 0)
         {
+            this.previousTick = tick;
             this.stillSince = now;
             this.settled = false;
         }
 
-        this.previousTick = tick;
+        boolean frozen = paused || controlled && (this.settled || jumped || this.seeked || now - this.stillSince >= STILL_NANOS);
+        boolean settles = frozen && !this.settled;
 
-        if (this.settled || (!jumped && !this.seeked && now - this.stillSince < STILL_NANOS))
+        this.settled = frozen;
+        this.executor.setFrozen(frozen);
+
+        if (!settles)
         {
             return;
         }
 
-        this.settled = true;
         this.seeked = false;
 
         for (IFXObject object : runtime.objects.values())

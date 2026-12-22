@@ -120,9 +120,10 @@ A track gets the editor of what it holds, not the one of how it is stored (`Phot
 | `photon_post_effect` | text + post effect picker (same list as the Post tab) |
 | `color` of a parameter or of a material variable | colour picker with alpha: the host one when the value is a `ValueColor`, the addon one (`UIPhotonColorKeyframeFactory`) when it is still an integer (see below) |
 | `texture` of a material variable (not a sprite) | text + texture picker |
+| `attachment` of an anchor | text + attachment picker (same list as the Objects tab: bones and body parts of the whole model) |
 | the rest | the host editor of their type (number, toggle, transform...) |
 
-The names `color` and `texture` are shared with tracks of other forms, so those two editors check that the keyframe is on a Photon form and of the expected storage type, and decline otherwise. The seed (`photon_seed`, a long) needs the long editor that CML has since beta 16 (`UILongKeyframeFactory`); on older hosts that track has no editor. The attachment track of an anchor is still a plain text box (its picker needs the entity of the editor).
+The names `color`, `texture` and `attachment` may be shared with tracks of other forms, so those editors check that the keyframe is on a Photon form and of the expected storage type, and decline otherwise. The seed (`photon_seed`, a long) needs the long editor that CML has since beta 16 (`UILongKeyframeFactory`); on older hosts that track has no editor. The attachment picker lists the parts with `PhotonAttachments`, for the entity of the form editor (animation states) or of the replay picked in the film.
 
 ### Colour values
 
