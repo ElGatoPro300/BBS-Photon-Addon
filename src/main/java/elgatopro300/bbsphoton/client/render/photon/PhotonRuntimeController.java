@@ -13,6 +13,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.lowdragmc.photon.client.PhotonParticleManager;
 import com.lowdragmc.photon.client.fx.FXRuntime;
 import com.lowdragmc.photon.client.gameobject.FXObject;
 import com.lowdragmc.photon.client.gameobject.IFXObject;
@@ -22,7 +23,10 @@ import elgatopro300.bbsphoton.forms.PhotonForm;
 /** Per-playback clock and control ownership. No renderer or UI owns simulation details. */
 public final class PhotonRuntimeController
 {
-    private static final int MAX_STEPS_PER_FRAME = 100;
+    /* The target is reached inside one frame, as Photon's own timeline does when it is scrubbed: a runtime that is still being
+     * caught up shows a part of the effect, which reads as the effect blinking. The bound only keeps a jump of many minutes from
+     * stalling the game; the rest is caught up in the next frames */
+    private static final int MAX_STEPS_PER_FRAME = 20000;
     private final PausableEntityEffectExecutor executor;
     private final PhotonForm form;
     /* The effect follows the preview clock of the form editor, as it follows the film clock with film sync */
@@ -189,6 +193,10 @@ public final class PhotonRuntimeController
         {
             for (int i = 0; i < MAX_STEPS_PER_FRAME && this.simulatedTicks < this.targetTicks; i++)
             {
+                /* Photon's fast simulation skips what only matters when drawn (lights, tails); the last tick, the one that is
+                 * seen, is a full one */
+                PhotonParticleManager.setFastSimulation(this.simulatedTicks + 1L < this.targetTicks);
+
                 for (IFXObject object : runtime.objects.values())
                 {
                     if (object instanceof FXObject fxObject)
@@ -201,6 +209,7 @@ public final class PhotonRuntimeController
         }
         finally
         {
+            PhotonParticleManager.setFastSimulation(false);
             this.simulating = false;
             this.dispatchSimulation = false;
             this.executor.setPaused(true);
