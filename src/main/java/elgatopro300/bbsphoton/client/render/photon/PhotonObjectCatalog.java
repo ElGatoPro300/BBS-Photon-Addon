@@ -15,6 +15,15 @@ public final class PhotonObjectCatalog
     private PhotonObjectCatalog()
     {}
 
+    /**
+     * The loaded definition of an effect, only to be compared: Photon loads another one after the effect is exported or the resources are
+     * reloaded. {@code null} when it cannot be loaded.
+     */
+    public static Object definition(String effectId)
+    {
+        return effectId.isBlank() ? null : NativePhotonAssets.effect(effectId);
+    }
+
     public static List<ObjectInfo> inspect(String effectId)
     {
         List<ObjectInfo> result = new ArrayList<>();
@@ -38,7 +47,7 @@ public final class PhotonObjectCatalog
                     RuntimeBinding binding = target.getFXObjectType().resolveRuntimeBinding(target, path);
                     if (binding != null)
                     {
-                        properties.add(new PropertyInfo(path, binding.type.name()));
+                        properties.add(new PropertyInfo(path, binding.type.name(), binding.slot(target).authored()));
                     }
                 }
             }
@@ -47,7 +56,8 @@ public final class PhotonObjectCatalog
         return List.copyOf(result);
     }
 
-    public record PropertyInfo(String path, String kind)
+    /** @param value what the effect has authored for the property, as Photon holds it (a number, a function, a vector...) */
+    public record PropertyInfo(String path, String kind, Object value)
     {}
 
     public record ObjectInfo(String id, String name, List<PropertyInfo> properties)

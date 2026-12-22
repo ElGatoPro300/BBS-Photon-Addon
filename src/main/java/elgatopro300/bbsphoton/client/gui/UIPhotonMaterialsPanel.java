@@ -31,8 +31,8 @@ import elgatopro300.bbsphoton.forms.PhotonMaterialSync;
 
 /**
  * The Materials panel: every editable variable of every material of the form's effect, one section per
- * material slot. Opening the panel (or the sync button) merges the effect's catalog into the form's
- * entries; nothing is removed. Editing a value enables its entry, so the instance draws it at once.
+ * material slot. Building the panel merges the effect's catalog into the form's entries; nothing is
+ * removed, and the base panel builds it again when the effect may have changed. Editing a value enables its entry, so the instance draws it at once.
  */
 public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
 {
@@ -59,10 +59,6 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
         }
 
         PhotonMaterialSnapshot snapshot = PhotonMaterialCatalog.inspect(effect);
-        UIButton sync = new UIButton(materialKey("sync"), button -> this.rebuild());
-
-        sync.tooltip(materialKey("sync_help"));
-        this.options.add(sync);
 
         if (snapshot.descriptors().isEmpty() && snapshot.unsupported().isEmpty())
         {
@@ -252,11 +248,7 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
         for (PhotonMaterialEntry orphan : orphans)
         {
             fields.add(UI.label(materialKey("orphan_row").format(orphan.objectName.get(), orphan.slot.get() + 1, orphan.variable.get())));
-            fields.add(new UIButton(key("remove"), button ->
-            {
-                this.form.materials.delete(orphan);
-                this.rebuild();
-            }));
+            fields.add(new UIButton(key("remove"), button -> this.removeEntry(this.form.materials, orphan)));
         }
     }
 }

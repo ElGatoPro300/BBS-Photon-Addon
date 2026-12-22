@@ -4,11 +4,13 @@ import mchorse.bbs_mod.forms.FormUtils;
 import mchorse.bbs_mod.forms.FormUtilsClient;
 import mchorse.bbs_mod.l10n.L10n;
 import mchorse.bbs_mod.l10n.keys.IKey;
+import mchorse.bbs_mod.settings.values.base.BaseValue;
 import mchorse.bbs_mod.settings.values.base.BaseValueNumber;
 import mchorse.bbs_mod.settings.values.core.ValueString;
 import mchorse.bbs_mod.settings.values.numeric.ValueBoolean;
 import mchorse.bbs_mod.ui.forms.editors.forms.UIForm;
 import mchorse.bbs_mod.ui.forms.editors.panels.UIFormPanel;
+import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.ui.framework.elements.UIElement;
 import mchorse.bbs_mod.ui.framework.elements.UISection;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIButton;
@@ -17,6 +19,7 @@ import mchorse.bbs_mod.ui.framework.elements.input.UIColor;
 import mchorse.bbs_mod.ui.framework.elements.input.UIPropTransform;
 import mchorse.bbs_mod.ui.framework.elements.input.UITrackpad;
 import mchorse.bbs_mod.ui.framework.elements.input.text.UITextbox;
+import mchorse.bbs_mod.ui.framework.elements.overlay.UIConfirmOverlayPanel;
 import mchorse.bbs_mod.ui.framework.elements.overlay.UIListOverlayPanel;
 import mchorse.bbs_mod.ui.framework.elements.overlay.UIMessageOverlayPanel;
 import mchorse.bbs_mod.ui.framework.elements.overlay.UIOverlay;
@@ -34,6 +37,7 @@ import com.lowdragmc.photon.client.postfx.PhotonPostFX;
 import com.lowdragmc.photon.client.postfx.runtime.CompiledEffect;
 import com.lowdragmc.photon.client.postfx.runtime.PostEffectStack;
 import elgatopro300.bbsphoton.client.render.PhotonFormRenderer;
+import elgatopro300.bbsphoton.client.render.photon.PhotonBindingValues;
 import elgatopro300.bbsphoton.client.render.photon.PhotonObjectCatalog;
 import elgatopro300.bbsphoton.forms.PhotonAnchor;
 import elgatopro300.bbsphoton.forms.PhotonBinding;
@@ -44,8 +48,15 @@ import elgatopro300.bbsphoton.forms.PhotonValueList;
 /** Panels edit Values only. Runtime discovery exposes metadata, never playback ownership. */
 public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
 {
+    /** A panel that was not drawn for this long was left (another tab, or another screen such as the Photon editor). */
+    private static final long AWAY_NANOS = 1_000_000_000L;
+
     private final String section;
     private final PreviewClockSection previewClock = new PreviewClockSection();
+    private boolean stale = true;
+    private String shownEffect = "";
+    private Object shownDefinition;
+    private long lastRender;
 
     public UIPhotonRuntimePanel(UIForm editor, String section)
     {
@@ -63,11 +74,43 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
     {
         super.startEdit(form);
         this.previewClock.bind(this.editor, form);
-        this.rebuild();
+        /* Built when it is first drawn: the Materials panel adds entries to the form, which must not happen in a tab nobody opened */
+        this.stale = true;
+    }
+
+    @Override
+    public void render(UIContext context)
+    {
+        if (this.form != null && this.isOutdated())
+        {
+            this.rebuild();
+        }
+
+        this.lastRender = System.nanoTime();
+
+        super.render(context);
+    }
+
+    /**
+     * Whether what the panel shows may no longer be what the effect has: another effect was picked, Photon dropped the loaded one (it does
+     * when an effect is exported or the resources are reloaded), or the panel comes back after a while, which covers the library materials
+     * and shader graphs that Photon saves without dropping the effect. An effect that failed to load is not asked for again on every frame.
+     */
+    private boolean isOutdated()
+    {
+        String effect = this.form.photon_fx.get();
+
+        return this.stale
+            || System.nanoTime() - this.lastRender > AWAY_NANOS
+            || !effect.equals(this.shownEffect)
+            || this.shownDefinition != null && PhotonObjectCatalog.definition(effect) != this.shownDefinition;
     }
 
     protected void rebuild()
     {
+        this.stale = false;
+        this.shownEffect = this.form.photon_fx.get();
+        this.shownDefinition = PhotonObjectCatalog.definition(this.shownEffect);
         this.options.removeAll();
         this.previewClock.addTo(this.options);
         this.build();
@@ -132,6 +175,35 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
         UITextbox control = new UITextbox(512, value::set);
         control.setText(value.get());
         this.field(fields, label, control);
+    }
+
+    /**
+     * Removes an entry of a list. The tracks of a film address the entries by their place in the list, so the user is asked first when
+     * there are entries after it, whose keyframes would end up on another entry.
+     */
+    protected <T extends BaseValue> void removeEntry(PhotonValueList<T> entries, T entry)
+    {
+        List<T> list = entries.getList();
+        Runnable delete = () ->
+        {
+            entries.delete(entry);
+            this.rebuild();
+        };
+
+        if (list.indexOf(entry) == list.size() - 1)
+        {
+            delete.run();
+
+            return;
+        }
+
+        UIOverlay.addOverlay(this.getContext(), new UIConfirmOverlayPanel(key("remove"), key("remove_help"), confirmed ->
+        {
+            if (confirmed)
+            {
+                delete.run();
+            }
+        }));
     }
 
     protected void choose(String title, List<String> choices, Consumer<String> callback)
@@ -205,7 +277,7 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
             this.text(fields, "property", entry.property);
             this.button(fields, "pick_property", () -> this.pickProperty(entry, post));
             this.values(fields, entry);
-            this.button(fields, "remove", () -> { entries.delete(entry); this.rebuild(); });
+            this.button(fields, "remove", () -> this.removeEntry(entries, entry));
         }
     }
 
@@ -225,7 +297,7 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
                         : value instanceof Integer ? "INT" : value instanceof Number ? "FLOAT" : "";
                     if (!kind.isEmpty())
                     {
-                        properties.add(new PhotonObjectCatalog.PropertyInfo(spec.name(), kind));
+                        properties.add(new PhotonObjectCatalog.PropertyInfo(spec.name(), kind, value));
                     }
                 }
             }
@@ -244,10 +316,12 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
         {
             for (PhotonObjectCatalog.PropertyInfo property : properties)
             {
-                if (property.path().equals(path))
+                if (property.path().equals(path) && !path.equals(entry.property.get()))
                 {
                     entry.property.set(path);
                     entry.kind.set(property.kind());
+                    /* It starts as the effect has it, so choosing a property changes nothing until its value is edited */
+                    PhotonBindingValues.fill(entry, property.value());
                 }
             }
             this.rebuild();
@@ -306,7 +380,7 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
             UIPropTransform transform = new UIPropTransform().callbacks(() -> entry.offset);
             transform.setTransform(entry.offset.get());
             fields.add(transform);
-            this.button(fields, "remove", () -> { this.form.anchors.delete(entry); this.rebuild(); });
+            this.button(fields, "remove", () -> this.removeEntry(this.form.anchors, entry));
         }
     }
 

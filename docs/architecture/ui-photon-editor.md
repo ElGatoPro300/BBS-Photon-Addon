@@ -14,7 +14,7 @@ Client UI that edits `PhotonForm` Values and customizes film keyframe editing fo
 
 ## Form panel behavior
 
-- **Pick effect** — opens `UIListOverlayPanel` listing FX ids from:
+- **Pick effect** — the button shows the id of the chosen effect (or asks for one); it opens `UIListOverlayPanel` listing FX ids from:
   1. Photon `FXHelper.listAllFX()` through `PhotonFxBridge` — primary source; includes loose `.fx`, mods, resource packs, LDLib2 resources, and mounted **`.fxpack`** ids.
   2. Compatibility fallback from BBS resource links under `photon/…` ending in **`.fx`**.
   3. Compatibility fallback from files under `ldlib2/assets/photon/fx` ending in **`.fx`** (recursive).
@@ -37,10 +37,21 @@ Do not start Photon runtimes from the panel. Preview rendering goes through `Pho
 ## Materials panel
 
 - Extends `UIPhotonRuntimePanel` (whose build step and helpers are `protected`) and uses CML's material icon.
-- Opening it syncs the effect's material catalog into `form.materials` (append-only; entries are never reordered or deleted by the sync, since keyed tracks address them by index). When the catalog lists nothing (an effect that failed to load, or the 26.1.2 target), it does not sync and shows no orphans.
+- Drawing it for the first time syncs the effect's material catalog into `form.materials`; an editor whose Materials tab is never opened adds nothing to the form (append-only; entries are never reordered or deleted by the sync, since keyed tracks address them by index). When the catalog lists nothing (an effect that failed to load, or the 26.1.2 target), it does not sync and shows no orphans.
 - One section per material slot, titled "*object* › material *n* · *label*"; per variable an enable toggle named after the variable, the editors of its kind (numbers, vectors, ints, bools, ARGB colours, HDR colour plus intensity, texture text box with a "Choose texture" list for non-sprite materials) and "Reset to the authored value". Editing a value enables its entry.
 - Unsupported variables are listed with a localized reason; orphaned entries can be removed (with a warning that later keys move).
+- There is no sync button: the panel is built again on its own (see below).
+- The timeline of a film lists the tracks of a material variable only while its entry is enabled or one of its tracks has keys (`PhotonTrackEntry.isListed`, `PhotonTrackList.getTrackPaths(hasKeys)`). The animation state editor of CML does not say which tracks have keys, so it still lists them all.
 - Strings: `bbs_photon.materials.*` in all bundled languages.
+
+## When a panel is built again
+
+`UIPhotonRuntimePanel` (and so the Materials panel) builds its options when it is drawn and they may be outdated: `startEdit` marks them, and `isOutdated` compares the effect id and the identity of the definition Photon has loaded. Photon drops its loaded effects when one is exported (loose file or pack) and when the resources are reloaded, so a new definition means the effect may have changed. A library material or a shader graph saved in Photon without exporting does not drop the effect; that is covered by building the panel again when it was not drawn for a second (another tab, or the Photon editor screen). An effect that failed to load is not asked for on every frame, since Photon would read and log it each time; it is tried again when the tab comes back.
+
+## Values and entries of the lists
+
+- Choosing a property fills the entry with the value the effect has authored (`PhotonBindingValues`), so it changes nothing until it is edited. A curve or a random range is read at its middle: a binding holds one constant, so on those the effect does change to that constant.
+- The tracks of a film address the entries of a list by their place, so removing one moves the keyframes of the later ones. `removeEntry` asks first when there are later entries, for parameters, post parameters, anchors and orphaned materials.
 
 ## Keyframe factory
 
@@ -92,8 +103,8 @@ A track gets the editor of what it holds, not the one of how it is stored (`Phot
 | `texture` of a material variable (not a sprite) | text + texture picker |
 | the rest | the host editor of their type (number, toggle, transform...) |
 
-The names `color` and `texture` are shared with tracks of other forms, so those two editors check that the keyframe is on a Photon form and of the expected storage type, and decline otherwise. The seed (`photon_seed`, a long) needs the long editor that CML added after beta 15 (`UILongKeyframeFactory`); on older hosts that track has no editor. The attachment track of an anchor is still a plain text box (its picker needs the entity of the editor).
+The names `color` and `texture` are shared with tracks of other forms, so those two editors check that the keyframe is on a Photon form and of the expected storage type, and decline otherwise. The seed (`photon_seed`, a long) needs the long editor that CML has since beta 16 (`UILongKeyframeFactory`); on older hosts that track has no editor. The attachment track of an anchor is still a plain text box (its picker needs the entity of the editor).
 
 ### Colour values
 
-The colours of a Photon form are `ValueColor` (as in every other form) on a host whose channels can convert an integer channel into a colour one (`KeyframeChannel.convert`, CML after beta 15); `PhotonColors` decides it once. The stored number is the same ARGB integer either way. Films saved before have those tracks as `integer` channels: the host converts them in place when it meets one whose property is a colour (`FormProperties.getOrCreate` and when applying), keeping the interpolation, handles and curves, and saves them as `color` from then on. A host without the conversion (BBS 2.5, FS, CML 3.0 beta 15 or older) keeps `ValueInt`, so nothing that was saved there changes, and the editor by name above is what gives those tracks a picker.
+The colours of a Photon form are `ValueColor` (as in every other form) on a host whose channels can convert an integer channel into a colour one (`KeyframeChannel.convert`, CML beta 16 or later); `PhotonColors` decides it once. The stored number is the same ARGB integer either way. Films saved before have those tracks as `integer` channels: the host converts them in place when it meets one whose property is a colour (`FormProperties.getOrCreate` and when applying), keeping the interpolation, handles and curves, and saves them as `color` from then on. A host without the conversion (BBS 2.5, FS, CML 3.0 beta 15 or older) keeps `ValueInt`, so nothing that was saved there changes, and the editor by name above is what gives those tracks a picker.

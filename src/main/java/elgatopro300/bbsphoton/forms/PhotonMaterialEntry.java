@@ -21,7 +21,7 @@ import java.util.List;
  * <p>The host list creates an entry before it reads the entry's data, so the kind is only known at
  * {@link #fromData} or {@link #copy}: both configure the typed Values first, then fill them.</p>
  */
-public class PhotonMaterialEntry extends ValueGroup
+public class PhotonMaterialEntry extends ValueGroup implements PhotonTrackEntry
 {
     public final ValueBoolean enabled = new ValueBoolean("enabled", false);
     public final ValueString target = new ValueString("target", "");
@@ -103,6 +103,20 @@ public class PhotonMaterialEntry extends ValueGroup
         this.add(this.kind.invisible());
         this.add(this.objectName.invisible());
         this.add(this.materialLabel.invisible());
+    }
+
+    /** The identity fields are invisible and the others are the ones of the kind, so every visible Value is a track. */
+    @Override
+    public boolean hasTrack(String id)
+    {
+        return true;
+    }
+
+    /** An effect has many variables and most stay as authored: only the ones in use are listed. */
+    @Override
+    public boolean isListed()
+    {
+        return this.enabled.get();
     }
 
     /** The kind of this entry, or {@code null} while it is unconfigured or holds an unknown kind. */

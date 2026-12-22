@@ -1,6 +1,7 @@
 package elgatopro300.bbsphoton.client.gui;
 
 import mchorse.bbs_mod.l10n.L10n;
+import mchorse.bbs_mod.l10n.keys.IKey;
 import mchorse.bbs_mod.ui.forms.editors.forms.UIForm;
 import mchorse.bbs_mod.ui.forms.editors.panels.UIFormPanel;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIButton;
@@ -26,6 +27,7 @@ public class UIPhotonFormPanel extends UIFormPanel<PhotonForm>
         super(editor);
 
         this.pickEffect = new UIButton(L10n.lang("bbs_photon.ui.pick_effect"), (b) -> this.openPicker());
+        this.pickEffect.tooltip(L10n.lang("bbs_photon.ui.pick_effect"));
         
         this.paused = new UIToggle(L10n.lang("bbs_photon.ui.paused"), (b) ->
         {
@@ -39,6 +41,14 @@ public class UIPhotonFormPanel extends UIFormPanel<PhotonForm>
         this.options.add(HostSections.create(L10n.lang("bbs_photon.ui.panel_title"), "bbs_photon.effect", this.pickEffect, this.paused));
     }
     
+    /** The button names the effect that is chosen, or asks for one when there is none. */
+    private void showEffect()
+    {
+        String effect = this.form.photon_fx.get();
+
+        this.pickEffect.label = effect.isBlank() ? L10n.lang("bbs_photon.ui.pick_effect") : IKey.constant(effect);
+    }
+
     private void openPicker()
     {
         List<String> effects = PhotonFxDiscovery.listEffectIds();
@@ -48,6 +58,7 @@ public class UIPhotonFormPanel extends UIFormPanel<PhotonForm>
             if (this.form != null)
             {
                 this.form.photon_fx.set(str);
+                this.showEffect();
             }
         });
         
@@ -79,7 +90,7 @@ public class UIPhotonFormPanel extends UIFormPanel<PhotonForm>
         super.startEdit(form);
         this.previewClock.bind(this.editor, form);
         
-        this.pickEffect.label = L10n.lang("bbs_photon.ui.pick_effect");
+        this.showEffect();
         
         this.paused.setValue(form.paused.get());
     }

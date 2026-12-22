@@ -6,8 +6,11 @@ import mchorse.bbs_mod.settings.values.base.BaseValueBasic;
 import mchorse.bbs_mod.settings.values.base.BaseValueGroup;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import elgatopro300.bbsphoton.forms.PhotonTrackEntry;
 import elgatopro300.bbsphoton.forms.PhotonValueList;
@@ -50,6 +53,34 @@ public class PhotonTrackList<T extends BaseValue> extends PhotonValueList<T> imp
                 }
             }
         }
+
+        return paths;
+    }
+
+    /** Leaves out the entries that are not listed on their own (a disabled material variable), unless one of their tracks has keys. */
+    @Override
+    public List<String> getTrackPaths(Predicate<String> hasKeys)
+    {
+        List<String> paths = this.getTrackPaths();
+        Set<String> listed = new HashSet<>();
+
+        for (T entry : this.getAllTyped())
+        {
+            if (!(entry instanceof PhotonTrackEntry track) || track.isListed())
+            {
+                listed.add(entry.getId());
+            }
+        }
+
+        for (String path : paths)
+        {
+            if (hasKeys.test(path))
+            {
+                listed.add(path.substring(0, path.indexOf('/')));
+            }
+        }
+
+        paths.removeIf((path) -> !listed.contains(path.substring(0, path.indexOf('/'))));
 
         return paths;
     }
