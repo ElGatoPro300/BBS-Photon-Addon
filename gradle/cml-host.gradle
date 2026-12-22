@@ -7,4 +7,4 @@ def resolveHost = providers.exec {
 }
 resolveHost.result.get().assertNormalExitValue()
 ext.bbsHostJar = file(resolveHost.standardOutput.asText.get().trim())
-logger.lifecycle("CML ${cmlMinimumVersion}: verified Modrinth distribution for ${minecraft_version}")
+logger.lifecycle("CML ${cmlPinnedVersion}: verified Modrinth distribution for ${minecraft_version}")

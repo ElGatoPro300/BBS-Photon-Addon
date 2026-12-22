@@ -14,7 +14,7 @@ A Materials tab exposes every editable variable of the effect's materials (shade
 
 ## Build
 
-Run the wrapper with **JDK 25**. It downloads the pinned **CML 3.0 beta 15** distribution (the build host; the metadata accepts beta 12 or later, which only lack the timeline tracks of the Photon lists) from Modrinth automatically:
+Run the wrapper with **JDK 25**. It downloads the pinned **CML 3.0 beta 16** distribution (the build host; the metadata accepts beta 12 or later, which only lack the timeline tracks of the Photon lists) from Modrinth automatically:
 
 ```powershell
 ./gradlew.bat buildAll

@@ -9,3 +9,4 @@ layout.buildDirectory = file("build/targets/${selected}")
 /* One source of truth for the published compile/runtime host and metadata minimum. */
 def cmlHosts = new JsonSlurper().parse(file("gradle/cml-hosts.json"))
 ext.cmlMinimumVersion = cmlHosts.minimum ?: cmlHosts.release
+ext.cmlPinnedVersion = cmlHosts.release
