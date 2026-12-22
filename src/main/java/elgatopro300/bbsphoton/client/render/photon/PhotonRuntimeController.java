@@ -12,11 +12,14 @@ import org.joml.Vector3f;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 
 import com.lowdragmc.photon.client.PhotonParticleManager;
 import com.lowdragmc.photon.client.fx.FXRuntime;
 import com.lowdragmc.photon.client.gameobject.FXObject;
 import com.lowdragmc.photon.client.gameobject.IFXObject;
+import com.lowdragmc.photon.client.gameobject.emitter.particle.ParticleEmitter;
+import com.lowdragmc.photon.client.gameobject.particle.IParticle;
 import elgatopro300.bbsphoton.client.api.PhotonSignalEvent;
 import elgatopro300.bbsphoton.forms.PhotonForm;
 
@@ -46,6 +49,12 @@ public final class PhotonRuntimeController
     private float previousOffset;
     private long simulatedTicks;
     private long targetTicks;
+    /* The look of a frozen effect: the tick it was sampled at last frame, since when it has not moved, and whether the
+     * particles already show their own state and not a blend of the last two ticks */
+    private float previousTick = Float.NaN;
+    private long stillSince;
+    private boolean settled;
+    private boolean seeked;
 
     public PhotonRuntimeController(PausableEntityEffectExecutor executor, PhotonForm form, boolean editorClock)
     {
@@ -53,6 +62,9 @@ public final class PhotonRuntimeController
         this.form = form;
         this.editorClock = editorClock;
     }
+
+    /** How long a sampled tick has to stand still before the effect is taken as frozen and not as playing. */
+    private static final long STILL_NANOS = 120_000_000L;
 
     /** Whether the time of the effect is given by a clock (the film or the editor one) and not by real time. */
     private boolean synced()
@@ -139,6 +151,7 @@ public final class PhotonRuntimeController
             return;
         }
         boolean controlled = sync && sampled;
+        this.settle(runtime, controlled, tick, catchingUp && !liveStep);
         this.executor.setPaused(paused || controlled || this.simulatedTicks < this.targetTicks);
         if (!this.executor.isPaused())
         {
@@ -156,8 +169,59 @@ public final class PhotonRuntimeController
         this.sampledBefore = true;
     }
 
+    /**
+     * A frozen effect must show its own tick, not a blend of the last two: a particle draws between where it was and where it
+     * is, by the part of the tick that the game is at, and that part keeps changing while the clock is stopped, so the effect
+     * seemed to play between two ticks forever. Photon's timeline has no such part when it is paused. Once the effect is known
+     * to be frozen (a jump of the clock, or a tick that has not moved for a moment) each particle takes its present state as
+     * where it was.
+     */
+    private void settle(FXRuntime runtime, boolean controlled, float tick, boolean jumped)
+    {
+        long now = System.nanoTime();
+
+        if (!controlled)
+        {
+            this.previousTick = Float.NaN;
+            this.settled = false;
+
+            return;
+        }
+
+        if (Float.compare(tick, this.previousTick) != 0)
+        {
+            this.stillSince = now;
+            this.settled = false;
+        }
+
+        this.previousTick = tick;
+
+        if (this.settled || (!jumped && !this.seeked && now - this.stillSince < STILL_NANOS))
+        {
+            return;
+        }
+
+        this.settled = true;
+        this.seeked = false;
+
+        for (IFXObject object : runtime.objects.values())
+        {
+            if (object instanceof ParticleEmitter emitter)
+            {
+                for (Queue<IParticle> particles : emitter.getParticles().values())
+                {
+                    for (IParticle particle : particles)
+                    {
+                        particle.syncOrigin();
+                    }
+                }
+            }
+        }
+    }
+
     private void reset()
     {
+        this.seeked = true;
         FXRuntime previous = this.executor.getRuntime();
         Vector3f position = previous == null ? null : new Vector3f(previous.root.transform().position());
         Quaternionf rotation = previous == null ? null : new Quaternionf(previous.root.transform().rotation());
