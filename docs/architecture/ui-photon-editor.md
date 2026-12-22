@@ -88,8 +88,12 @@ A track gets the editor of what it holds, not the one of how it is stored (`Phot
 |---|---|
 | `photon_fx` | text + effect picker |
 | `photon_post_effect` | text + post effect picker (same list as the Post tab) |
-| `color` of a parameter or of a material variable (stored as an ARGB integer) | colour picker with alpha |
+| `color` of a parameter or of a material variable | colour picker with alpha: the host one when the value is a `ValueColor`, the addon one (`UIPhotonColorKeyframeFactory`) when it is still an integer (see below) |
 | `texture` of a material variable (not a sprite) | text + texture picker |
 | the rest | the host editor of their type (number, toggle, transform...) |
 
 The names `color` and `texture` are shared with tracks of other forms, so those two editors check that the keyframe is on a Photon form and of the expected storage type, and decline otherwise. The seed (`photon_seed`, a long) needs the long editor that CML added after beta 15 (`UILongKeyframeFactory`); on older hosts that track has no editor. The attachment track of an anchor is still a plain text box (its picker needs the entity of the editor).
+
+### Colour values
+
+The colours of a Photon form are `ValueColor` (as in every other form) on a host whose channels can convert an integer channel into a colour one (`KeyframeChannel.convert`, CML after beta 15); `PhotonColors` decides it once. The stored number is the same ARGB integer either way. Films saved before have those tracks as `integer` channels: the host converts them in place when it meets one whose property is a colour (`FormProperties.getOrCreate` and when applying), keeping the interpolation, handles and curves, and saves them as `color` from then on. A host without the conversion (BBS 2.5, FS, CML 3.0 beta 15 or older) keeps `ValueInt`, so nothing that was saved there changes, and the editor by name above is what gives those tracks a picker.

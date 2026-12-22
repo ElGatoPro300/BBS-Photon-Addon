@@ -1,5 +1,6 @@
 package elgatopro300.bbsphoton.forms;
 
+import mchorse.bbs_mod.settings.values.base.BaseKeyframeFactoryValue;
 import mchorse.bbs_mod.settings.values.core.ValueGroup;
 import mchorse.bbs_mod.settings.values.core.ValueString;
 import mchorse.bbs_mod.settings.values.numeric.ValueBoolean;
@@ -20,7 +21,7 @@ public class PhotonBinding extends ValueGroup implements PhotonTrackEntry
     public final ValueFloat z = new ValueFloat("z", 0F);
     public final ValueFloat w = new ValueFloat("w", 1F);
     public final ValueInt integer = new ValueInt("integer", 0);
-    public final ValueInt color = new ValueInt("color", -1).colorAlpha();
+    public final BaseKeyframeFactoryValue<?> color = PhotonColors.create("color");
     public final ValueBoolean flag = new ValueBoolean("flag", false);
 
     public PhotonBinding(String id)

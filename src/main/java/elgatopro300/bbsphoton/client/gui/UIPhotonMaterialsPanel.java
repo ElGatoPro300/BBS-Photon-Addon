@@ -23,6 +23,7 @@ import java.util.Map;
 import elgatopro300.bbsphoton.client.render.photon.PhotonMaterialCatalog;
 import elgatopro300.bbsphoton.client.render.photon.PhotonMaterialSnapshot;
 import elgatopro300.bbsphoton.client.render.photon.PhotonTextureCatalog;
+import elgatopro300.bbsphoton.forms.PhotonColors;
 import elgatopro300.bbsphoton.forms.PhotonMaterialDescriptor;
 import elgatopro300.bbsphoton.forms.PhotonMaterialEntry;
 import elgatopro300.bbsphoton.forms.PhotonMaterialKey;
@@ -142,15 +143,15 @@ public class UIPhotonMaterialsPanel extends UIPhotonRuntimePanel
                     enable.run();
                 }));
             }
-            else if (component instanceof ValueInt color && "color".equals(id))
+            else if ("color".equals(id) && PhotonColors.is(component))
             {
                 UIColor control = new UIColor(value ->
                 {
-                    color.set(value);
+                    PhotonColors.set(component, value);
                     enable.run();
                 }).withAlpha();
 
-                control.setColor(color.get());
+                control.setColor(PhotonColors.get(component));
                 this.field(fields, "value", control);
             }
             else if (component instanceof ValueString text)

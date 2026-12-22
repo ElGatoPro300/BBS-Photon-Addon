@@ -40,7 +40,7 @@ public class PhotonMaterialEntry extends ValueGroup
         {
             case "integer" -> new ValueInt(id, 0);
             case "flag" -> new ValueBoolean(id, false);
-            case "color" -> new ValueInt(id, -1).colorAlpha();
+            case "color" -> PhotonColors.create(id);
             case "intensity" -> new ValueFloat(id, 1F, 0F, Float.MAX_VALUE);
             case "texture" -> new ValueString(id, "");
             default -> new ValueFloat(id, kind == PhotonMaterialKind.VEC4 && id.equals("w") ? 1F : 0F);
@@ -49,7 +49,11 @@ public class PhotonMaterialEntry extends ValueGroup
 
     private static double number(BaseValue component)
     {
-        if (component instanceof ValueFloat value)
+        if (PhotonColors.is(component))
+        {
+            return PhotonColors.get(component);
+        }
+        else if (component instanceof ValueFloat value)
         {
             return value.get();
         }
@@ -67,7 +71,12 @@ public class PhotonMaterialEntry extends ValueGroup
 
     private static void setNumber(BaseValue component, double number)
     {
-        if (component instanceof ValueFloat value)
+        if (PhotonColors.is(component))
+        {
+            /* An ARGB colour is exact in a double, so the cast loses nothing */
+            PhotonColors.set(component, (int) Math.round(number));
+        }
+        else if (component instanceof ValueFloat value)
         {
             value.set((float) number);
         }

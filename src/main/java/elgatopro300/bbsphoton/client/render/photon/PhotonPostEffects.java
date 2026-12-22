@@ -14,6 +14,7 @@ import com.lowdragmc.photon.client.postfx.PhotonPostFX;
 import com.lowdragmc.photon.client.postfx.runtime.PostEffectStack;
 import com.lowdragmc.photon.client.postfx.runtime.PostFXTargetPool;
 import elgatopro300.bbsphoton.forms.PhotonBinding;
+import elgatopro300.bbsphoton.forms.PhotonColors;
 import elgatopro300.bbsphoton.forms.PhotonForm;
 
 /** Owns a preview stack and cropped target; world requests use Photon's production pipeline. */
@@ -40,7 +41,7 @@ public final class PhotonPostEffects
         {
             case "INT" -> entry.integer.get();
             case "BOOL" -> entry.flag.get();
-            case "COLOR" -> entry.color.get();
+            case "COLOR" -> PhotonColors.get(entry.color);
             case "VECTOR2" -> new Vector2f(entry.x.get(), entry.y.get());
             case "VECTOR3", "NUMBER_FUNCTION3" -> new Vector3f(entry.x.get(), entry.y.get(), entry.z.get());
             case "VECTOR4" -> new Vector4f(entry.x.get(), entry.y.get(), entry.z.get(), entry.w.get());

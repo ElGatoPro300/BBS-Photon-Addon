@@ -15,6 +15,7 @@ import com.lowdragmc.photon.client.gameobject.RuntimeValue;
 import com.lowdragmc.photon.client.gameobject.emitter.data.number.NumberFunction;
 import com.lowdragmc.photon.client.gameobject.emitter.data.number.NumberFunction3;
 import elgatopro300.bbsphoton.forms.PhotonBinding;
+import elgatopro300.bbsphoton.forms.PhotonColors;
 
 /** Restores the underlying Photon sample before evaluation, then applies enabled BBS tracks. */
 public final class PhotonRuntimeParameters
@@ -43,7 +44,7 @@ public final class PhotonRuntimeParameters
             case FLOAT -> finite(entry.x.get());
             case NUMBER_FUNCTION -> NumberFunction.constant(finite(entry.x.get()));
             case NUMBER_FUNCTION3 -> new NumberFunction3(finite(entry.x.get()), finite(entry.y.get()), finite(entry.z.get()));
-            case COLOR -> NumberFunction.color(entry.color.get());
+            case COLOR -> NumberFunction.color(PhotonColors.get(entry.color));
         };
     }
 

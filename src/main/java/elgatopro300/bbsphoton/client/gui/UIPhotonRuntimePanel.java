@@ -37,6 +37,7 @@ import elgatopro300.bbsphoton.client.render.PhotonFormRenderer;
 import elgatopro300.bbsphoton.client.render.photon.PhotonObjectCatalog;
 import elgatopro300.bbsphoton.forms.PhotonAnchor;
 import elgatopro300.bbsphoton.forms.PhotonBinding;
+import elgatopro300.bbsphoton.forms.PhotonColors;
 import elgatopro300.bbsphoton.forms.PhotonForm;
 import elgatopro300.bbsphoton.forms.PhotonValueList;
 
@@ -261,8 +262,8 @@ public class UIPhotonRuntimePanel extends UIFormPanel<PhotonForm>
             case "INT" -> this.number(fields, "value", entry.integer);
             case "COLOR" ->
             {
-                UIColor color = new UIColor(entry.color::set).withAlpha();
-                color.setColor(entry.color.get());
+                UIColor color = new UIColor(value -> PhotonColors.set(entry.color, value)).withAlpha();
+                color.setColor(PhotonColors.get(entry.color));
                 this.field(fields, "value", color);
             }
             default ->
