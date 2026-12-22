@@ -108,9 +108,9 @@ public final class PhotonEditorScene
      * Draws the particles of the scene in the pass that is being drawn, seen from the camera of the editor.
      * Once per frame, whichever preview asks first, since the manager is shared.
      *
-     * @param view the rotation of the camera of the editor, without its position
+     * @param view the camera of the editor viewport
      */
-    public void render(Matrix4f view, double x, double y, double z)
+    public void render(PhotonEditorView view)
     {
         long frame = PostFXTargetPool.currentFrame();
 
@@ -123,7 +123,7 @@ public final class PhotonEditorScene
 
         try
         {
-            this.renderer.render(this.manager, view, x, y, z);
+            this.renderer.render(this.manager, view);
         }
         catch (RuntimeException | LinkageError e)
         {

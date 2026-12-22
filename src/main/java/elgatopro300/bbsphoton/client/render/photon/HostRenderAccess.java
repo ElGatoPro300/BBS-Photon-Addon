@@ -95,7 +95,8 @@ public final class HostRenderAccess
     {
         Camera camera = context.camera;
 
-        scene.render(new Matrix4f(camera.view), camera.position.x, camera.position.y, camera.position.z);
+        scene.render(new PhotonEditorView(new Matrix4f(camera.view), new Matrix4f(camera.projection), camera.position.x, camera.position.y,
+            camera.position.z, camera.rotation.x, camera.rotation.y));
     }
 
     public static Matrix4f world(FormRenderingContext context)

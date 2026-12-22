@@ -42,8 +42,13 @@ final class NativeEditorSceneRenderer
         manager.setLevel(level);
     }
 
-    void render(PhotonParticleManager manager, Matrix4f view, double x, double y, double z)
+    void render(PhotonParticleManager manager, PhotonEditorView editor)
     {
+        Matrix4f view = editor.view();
+        double x = editor.x();
+        double y = editor.y();
+        double z = editor.z();
+
         Minecraft minecraft = Minecraft.getInstance();
         Level level = minecraft.level;
         Entity entity = minecraft.getCameraEntity();
