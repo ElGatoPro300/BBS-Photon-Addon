@@ -1,104 +1,140 @@
 package elgatopro300.bbsphoton.client.gui;
 
+import mchorse.bbs_mod.forms.FormUtilsClient;
 import mchorse.bbs_mod.l10n.L10n;
 import mchorse.bbs_mod.l10n.keys.IKey;
 import mchorse.bbs_mod.ui.forms.editors.forms.UIForm;
-import mchorse.bbs_mod.ui.forms.editors.panels.UIFormPanel;
+import mchorse.bbs_mod.ui.framework.elements.UIElement;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIButton;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIIcon;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIToggle;
+import mchorse.bbs_mod.ui.framework.elements.input.UITrackpad;
+import mchorse.bbs_mod.ui.framework.elements.input.text.UITextbox;
 import mchorse.bbs_mod.ui.framework.elements.overlay.UIListOverlayPanel;
+import mchorse.bbs_mod.ui.framework.elements.overlay.UIMessageOverlayPanel;
 import mchorse.bbs_mod.ui.framework.elements.overlay.UIOverlay;
 import mchorse.bbs_mod.ui.utils.icons.Icons;
 
+import java.io.File;
 import java.util.List;
+import java.util.function.Supplier;
 
-import elgatopro300.bbsphoton.forms.PhotonForm;
+import elgatopro300.bbsphoton.client.render.PhotonFormRenderer;
 
-public class UIPhotonFormPanel extends UIFormPanel<PhotonForm>
+/** The first tab: which effect is played and how it runs in time (its clock, speed and seed, and the signals of its timeline). */
+public class UIPhotonFormPanel extends UIPhotonOptionsPanel
 {
-    public UIButton pickEffect;
-    public UIToggle paused;
+    private UITrackpad speed;
+    private UITextbox seed;
 
-    private final PreviewClockSection previewClock = new PreviewClockSection();
+    private static IKey uiKey(String key)
+    {
+        return L10n.lang("bbs_photon.ui." + key);
+    }
+
+    private static UIIcon folder(IKey tooltip, Supplier<File> folder)
+    {
+        UIIcon icon = new UIIcon(Icons.FOLDER, button -> PhotonFxDiscovery.openFolder(folder.get()));
+
+        icon.tooltip(tooltip);
+
+        return icon;
+    }
 
     public UIPhotonFormPanel(UIForm editor)
     {
-        super(editor);
-
-        this.pickEffect = new UIButton(L10n.lang("bbs_photon.ui.pick_effect"), (b) -> this.openPicker());
-        this.pickEffect.tooltip(L10n.lang("bbs_photon.ui.pick_effect"));
-        
-        this.paused = new UIToggle(L10n.lang("bbs_photon.ui.paused"), (b) ->
-        {
-            if (this.form != null)
-            {
-                this.form.paused.set(b.getValue());
-            }
-        });
-        
-        this.paused.tooltip(L10n.lang("bbs_photon.ui.paused_help"));
-
-        this.previewClock.addTo(this.options);
-        this.options.add(HostSections.create(L10n.lang("bbs_photon.ui.panel_title"), "bbs_photon.effect", this.pickEffect, this.paused));
+        super(editor, "effect");
     }
-    
-    /** The button names the effect that is chosen, or asks for one when there is none. */
-    private void showEffect()
+
+    @Override
+    protected void build()
     {
-        String effect = this.form.photon_fx.get();
-
-        this.pickEffect.label = effect.isBlank() ? L10n.lang("bbs_photon.ui.pick_effect") : IKey.constant(effect);
+        this.effect();
+        this.playback();
+        this.advanced();
+        this.updateEnabled();
     }
 
+    private void effect()
+    {
+        UIElement fields = this.group(uiKey("effect"), "effect");
+        UIToggle paused = this.toggle(uiKey("paused"), this.form.paused, () -> {});
+
+        paused.tooltip(uiKey("paused_help"));
+        fields.add(this.picker(this.form.photon_fx.get(), uiKey("pick_effect"), this::openPicker), paused);
+    }
+
+    /** The tab is built again on its own once the effect is another one. */
     private void openPicker()
     {
-        List<String> effects = PhotonFxDiscovery.listEffectIds();
+        UIListOverlayPanel panel = new UIListOverlayPanel(uiKey("select_effect"), this.form.photon_fx::set);
 
-        UIListOverlayPanel panel = new UIListOverlayPanel(L10n.lang("bbs_photon.ui.select_effect"), (str) ->
-        {
-            if (this.form != null)
-            {
-                this.form.photon_fx.set(str);
-                this.showEffect();
-            }
-        });
-        
-        UIIcon openFxFolder = new UIIcon(Icons.FOLDER, (b) ->
-        {
-            PhotonFxDiscovery.openFolder(PhotonFxDiscovery.getLooseFxDir());
-        });
-        openFxFolder.tooltip(L10n.lang("bbs_photon.ui.open_fx_folder"));
-        panel.icons.add(openFxFolder);
-
-        UIIcon openFxPacksFolder = new UIIcon(Icons.FOLDER, (b) ->
-        {
-            PhotonFxDiscovery.openFolder(PhotonFxDiscovery.getFxPacksDir());
-        });
-        openFxPacksFolder.tooltip(L10n.lang("bbs_photon.ui.open_fxpack_folder"));
-        panel.icons.add(openFxPacksFolder);
-
-        panel.addValues(effects);
-        if (this.form != null)
-        {
-            panel.setValue(this.form.photon_fx.get());
-        }
+        panel.icons.add(folder(uiKey("open_fx_folder"), PhotonFxDiscovery::getLooseFxDir));
+        panel.icons.add(folder(uiKey("open_fxpack_folder"), PhotonFxDiscovery::getFxPacksDir));
+        panel.addValues(PhotonFxDiscovery.listEffectIds());
+        panel.setValue(this.form.photon_fx.get());
         UIOverlay.addOverlay(this.getContext(), panel, 0.5F, 0.7F);
     }
-    
-    @Override
-    public void startEdit(PhotonForm form)
+
+    private void playback()
     {
-        super.startEdit(form);
-        this.previewClock.bind(this.editor, form);
-        
-        this.showEffect();
-        
-        this.paused.setValue(form.paused.get());
+        UIElement fields = this.group(key("playback"), "playback");
+        UIToggle sync = this.toggle(key("film_sync"), this.form.filmSync, this::updateEnabled);
+        UIToggle fixed = this.toggle(key("fixed_seed"), this.form.fixedSeed, this::updateEnabled);
+
+        sync.tooltip(key("film_sync_help"));
+        fixed.tooltip(key("seed_help"));
+        this.speed = this.trackpad(this.form.speed, () -> {});
+        this.seed = this.seedBox();
+
+        fields.add(sync, this.toggle(key("speed_override"), this.form.speedOverride, this::updateEnabled));
+        this.field(fields, key("speed"), this.speed);
+        this.field(fields, key("offset"), this.trackpad(this.form.startOffset, () -> {}));
+        fields.add(fixed);
+        this.field(fields, key("seed"), this.seed);
     }
-    
-    public static void populateEffects(List<String> list)
+
+    private UITextbox seedBox()
     {
-        list.addAll(PhotonFxDiscovery.listEffectIds());
+        UITextbox box = new UITextbox(32, value ->
+        {
+            try
+            {
+                this.form.seed.set(Long.parseLong(value));
+            }
+            catch (NumberFormatException e)
+            {
+                /* Keep the last valid seed while editing. */
+            }
+        });
+
+        box.setText(this.form.seed.get().toString());
+
+        return box;
+    }
+
+    private void advanced()
+    {
+        UIElement fields = this.foldedGroup(key("advanced"), "advanced");
+        UIToggle signals = this.toggle(key("signals"), this.form.signals, () -> {});
+
+        signals.tooltip(key("signals_help"));
+        fields.add(signals, new UIButton(key("diagnostics"), button -> this.openDiagnostics()));
+    }
+
+    /** Only what has an effect can be edited: the seed is also the one of the film sync, whose playbacks must be equal. */
+    private void updateEnabled()
+    {
+        this.speed.setEnabled(this.form.speedOverride.get());
+        this.seed.setEnabled(this.form.fixedSeed.get() || this.form.filmSync.get());
+    }
+
+    private void openDiagnostics()
+    {
+        PhotonFormRenderer renderer = (PhotonFormRenderer) FormUtilsClient.getRenderer(this.form);
+        List<String> rows = renderer.diagnostics();
+        IKey message = rows.isEmpty() ? key("no_diagnostics") : IKey.constant(String.join("\n", rows));
+
+        UIOverlay.addOverlay(this.getContext(), new UIMessageOverlayPanel(key("diagnostics"), message), 0.8F, 0.8F);
     }
 }

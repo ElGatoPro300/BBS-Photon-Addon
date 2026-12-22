@@ -260,24 +260,6 @@ public abstract class UIPhotonOptionsPanel extends UIFormPanel<PhotonForm>
         return UI.row(this.toggle(key("enabled"), enabled, () -> {}), this.removeIcon(() -> this.removeEntry(entries, entry)));
     }
 
-    /** The button that adds an entry, or a notice when there is no effect whose objects could be chosen. */
-    protected void addButton(IKey label, Runnable append)
-    {
-        UIButton add = new UIButton(label, button ->
-        {
-            append.run();
-            this.rebuild();
-        });
-
-        if (this.form.photon_fx.get().isBlank())
-        {
-            add.setEnabled(false);
-            this.options.add(help(L10n.lang("bbs_photon.materials.no_effect")));
-        }
-
-        this.options.add(add);
-    }
-
     /**
      * Removes an entry of a list. The tracks of a film address the entries by their place in the list, so the user is asked first when
      * there are entries after it, whose keyframes would end up on another entry.

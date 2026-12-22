@@ -7,18 +7,20 @@ Client UI that edits `PhotonForm` Values and customizes film keyframe editing fo
 | Class | Role |
 |-------|------|
 | `UIPhotonForm` | `UIForm<PhotonForm>` — registers default panel + standard form panels |
-| `UIPhotonFormPanel` | Effect picker button + paused toggle bound to Values |
+| `UIPhotonFormPanel` | Effect tab: effect picker, freeze, clock, speed and seed, and the signals and diagnostics (folded) |
 | `UIPhotonOptionsPanel` | Base of the tabs that depend on the effect: when they are built again, and the widgets they share |
 | `UIPhotonBindingsPanel` | Base of the tabs with a list of bindings (a property and the value it is given) |
-| `UIPhotonParametersPanel` | Properties of the objects of the effect |
-| `UIPhotonPlaybackPanel` | Clock, speed, seed, and the signals and diagnostics (folded) |
-| `UIPhotonAnchorsPanel` | Objects that follow a part of the model |
+| `UIPhotonObjectsPanel` | Objects tab: the properties of the objects of the effect (parameters) and the part of the model they follow (anchors) |
 | `UIPhotonFilterPanel` | The screen filter: a post effect the form adds, apart from the ones of the effect |
 | `PhotonObjectNames` | Names of objects and properties for the user, instead of UUIDs and paths |
 | `UIPhotonMaterialsPanel` | Materials tab: every editable variable of every material of the effect, one section per material slot ([material tracks blueprint](photon-material-tracks-blueprint.md)) |
 | `UIPhotonFxKeyframeFactory` | Keyframe editor widget for `photon_fx` string tracks |
 
-## Form panel behavior
+## Tabs
+
+The form has four tabs of its own, before the General and Modifiers ones of the host: **Effect**, **Materials**, **Objects** and **Screen filter**. They follow what the user acts on, not how it is stored: playback belongs to the effect, and parameters and anchors both change an object of it. The lists stay separate in the form (`photon_parameters`, `photon_anchors`), so the Objects tab shows them under their own headings and the track groups of the timeline are the same as before.
+
+## Effect tab
 
 - **Pick effect** — the button shows the id of the chosen effect (or asks for one); it opens `UIListOverlayPanel` listing FX ids from:
   1. Photon `FXHelper.listAllFX()` through `PhotonFxBridge` — primary source; includes loose `.fx`, mods, resource packs, LDLib2 resources, and mounted **`.fxpack`** ids.
@@ -45,7 +47,7 @@ What the tabs show follows these rules:
 
 Choosing a screen filter enables it. Section ids include the tab and the entry Value id, so the fold state survives a rebuild on CML; it belongs to CML's editor layout settings.
 
-Verified in the NeoForge development client: all five tabs construct and display their icons; add/remove actions update parameter, anchor and post-parameter Values; fold state survives rebuilding; a header mouse event collapses and reflows its group; scrolling reaches the last parameter action. Screenshots and development-only probes are kept in ignored `build/validation`. No FX clock, renderer, dependency or saved form format changes are involved.
+Verified in the NeoForge development client before the tabs were reorganized (the present ones are compiled, not yet checked in game): all five tabs construct and display their icons; add/remove actions update parameter, anchor and post-parameter Values; fold state survives rebuilding; a header mouse event collapses and reflows its group; scrolling reaches the last parameter action. Screenshots and development-only probes are kept in ignored `build/validation`. No FX clock, renderer, dependency or saved form format changes are involved.
 
 Effect ids remain the same `namespace:path` strings stored in `photon_fx`; `.fxpack` simply mounts more `assets/<namespace>/fx/<path>.fx` resources into Photon.
 
