@@ -29,6 +29,7 @@ import elgatopro300.bbsphoton.client.render.photon.IPhotonFxHandle;
 import elgatopro300.bbsphoton.client.render.photon.PhotonEditorScene;
 import elgatopro300.bbsphoton.client.render.photon.PhotonFxBridge;
 import elgatopro300.bbsphoton.client.render.photon.PhotonPreviewClocks;
+import elgatopro300.bbsphoton.client.render.photon.WorldEditorClock;
 import elgatopro300.bbsphoton.forms.PhotonForm;
 
 /**
@@ -60,6 +61,10 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
     private boolean wantScene;
     /* The effect is a function of the preview clock of the form editor */
     private boolean wantClock;
+    /* The clock of the form editor while the form is edited in the world (F7) */
+    private final WorldEditorClock worldClock = new WorldEditorClock();
+    /* The tick of the editor or of the film this draw is at, NaN when nothing times it */
+    private float previewTick = Float.NaN;
     private boolean loggedDebug = false;
     private boolean effectCompleted = false;
     private String lastPlaybackError = "";
@@ -195,7 +200,10 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         /* The preview of the form editor and the world are different places for the same effect: switching
          * from one to the other starts it again where it now belongs */
         boolean wantScene = HostRenderAccess.editorScene(context);
-        boolean wantClock = HostRenderAccess.editorClock(context) || PhotonPreviewClocks.drives(this.form, context);
+        float worldTick = this.worldClock.tick(this.form, context);
+        boolean wantClock = Float.isFinite(worldTick) || HostRenderAccess.editorClock(context) || PhotonPreviewClocks.drives(this.form, context);
+
+        this.previewTick = Float.isFinite(worldTick) ? worldTick : PhotonPreviewClocks.previewTick(this.form, context);
 
         if (wantScene != this.wantScene || wantClock != this.wantClock)
         {
@@ -270,7 +278,7 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
                 this.applyTransformAndUpdateRoot(context, iEntity);
                 if (this.currentHandle != null)
                 {
-                    this.currentHandle.renderControls(context, this.desiredPause);
+                    this.currentHandle.renderControls(context, this.previewTick, this.desiredPause);
                     this.lastPlaybackError = "";
                 }
             }
@@ -291,8 +299,8 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
     {
         if (this.synced())
         {
-            /* The form editor preview has its own clock: the state of the film panel behind it does not pause it */
-            this.desiredPause = this.form.paused.get() || (!context.modelRenderer && this.isBBSPaused());
+            /* The form editor has its own clock, in its viewport and in the world: the state of the film panel does not pause it */
+            this.desiredPause = this.form.paused.get() || (!context.modelRenderer && !this.wantClock && this.isBBSPaused());
             if (this.currentHandle != null && !this.currentHandle.isAlive() && !this.currentHandle.isFinished())
             {
                 this.stopCurrentEffect();
@@ -307,7 +315,7 @@ public class PhotonFormRenderer extends FormRenderer<PhotonForm> implements ITic
         String effectId = this.form.photon_fx.get();
         long now = System.currentTimeMillis();
         boolean entityContext = context.type == FormRenderType.ENTITY;
-        float previewTick = PhotonPreviewClocks.previewTick(this.form, context);
+        float previewTick = this.previewTick;
         boolean timelineContext = entityContext || Float.isFinite(previewTick);
         boolean filmPlaying;
         boolean backwardSeeked = false;

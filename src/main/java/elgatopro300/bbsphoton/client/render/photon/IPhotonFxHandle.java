@@ -17,7 +17,8 @@ import java.util.List;
  */
 public interface IPhotonFxHandle
 {
-    void renderControls(FormRenderingContext context, boolean paused);
+    /** @param preview the tick of the clock that times the preview, or NaN when none does */
+    void renderControls(FormRenderingContext context, float preview, boolean paused);
 
     List<String> diagnostics();
 

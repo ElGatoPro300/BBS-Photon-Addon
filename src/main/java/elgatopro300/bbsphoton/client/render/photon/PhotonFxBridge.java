@@ -203,11 +203,11 @@ public final class PhotonFxBridge implements IPhotonFxBridge
         }
 
         @Override
-        public void renderControls(FormRenderingContext context, boolean paused)
+        public void renderControls(FormRenderingContext context, float preview, boolean paused)
         {
             if (this.controller != null)
             {
-                this.controller.render(context, paused);
+                this.controller.render(context, preview, paused);
             }
         }
 
