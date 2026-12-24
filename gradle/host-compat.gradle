@@ -37,8 +37,9 @@ if (selectedHost != null) {
         doLast {
             def metadata = new File(destinationDir, 'fabric.mod.json')
             def values = new JsonSlurper().parse(metadata)
-            /* Published betas from the minimum up, plus the development builds (3.0-1.21.1 and later), which sort below every beta */
-            def cml = ['>=' + cmlMinimumVersion, '>=3.0-1.21.1 <3.0-beta']
+            def cmlHostVersion = new JsonSlurper().parse(file('gradle/cml-hosts.json')).targets[minecraft_version].version
+            /* Official 3.0-<mc> (which sorts below 3.0-beta in SemVer) and any future 3.0+ releases, excluding betas/RCs */
+            def cml = ['>=' + cmlHostVersion + ' <' + cmlMinimumVersion + '-beta', '>=' + cmlMinimumVersion]
             values.depends.bbs = supported.isEmpty() ? cml : cml + supported.values().collect { '=' + it.version }
             if (!supported.containsKey('bbs2')) {
                 values.mixins = (values.mixins ?: []).findAll { entry ->

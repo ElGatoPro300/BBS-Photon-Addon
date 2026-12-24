@@ -1,21 +1,20 @@
 {
     "project": "orQP37wm",
-    "release": "3.0-beta-16",
-    "minimum": "3.0-beta-12",
+    "release": "3.0",
     "targets": {
         "1.21.1": {
-            "version": "3.0-beta-16-1.21.1",
-            "version_id": "6ZlzlNAV",
-            "filename": "bbs-cml-3.0-beta-16-1.21.1.jar",
-            "url": "https://cdn.modrinth.com/data/orQP37wm/versions/6ZlzlNAV/bbs-cml-3.0-beta-16-1.21.1.jar",
-            "sha512": "eae61ba7c4311e89cbe89c7c8b88be362d79c74fe3bf4d100492bcbad7dae75e24a6980946878aa80caedfa6393a94e8c7449dbdc959a67c2ea2abc49e044ccc"
+            "version": "3.0-1.21.1",
+            "version_id": "nxXXQv3Q",
+            "filename": "bbs-cml-3.0-1.21.1.jar",
+            "url": "https://cdn.modrinth.com/data/orQP37wm/versions/nxXXQv3Q/bbs-cml-3.0-1.21.1.jar",
+            "sha512": "f2f93ac1228e599d2bf04cb565701a77e49ed606c9904551907c9b66f9b376bf90ba9c7c1faeb5793ff2ac06367b305fec9c4ed703a8a1519ab4e6fc727751d3"
         },
         "26.1.2": {
-            "version": "3.0-beta-16-26.1.2",
-            "version_id": "kYE0fUbE",
-            "filename": "bbs-cml-3.0-beta-16-26.1.2.jar",
-            "url": "https://cdn.modrinth.com/data/orQP37wm/versions/kYE0fUbE/bbs-cml-3.0-beta-16-26.1.2.jar",
-            "sha512": "00fd6be83e590453f6e4c367e856907212504e7f30b9241f097913b976e825206a54c8a4a38ec39e08d581bfb6c571160105ed9b7dca1a72c72167d3bb031000"
+            "version": "3.0-26.1.2",
+            "version_id": "KfNEgjwu",
+            "filename": "bbs-cml-3.0-26.1.2.jar",
+            "url": "https://cdn.modrinth.com/data/orQP37wm/versions/KfNEgjwu/bbs-cml-3.0-26.1.2.jar",
+            "sha512": "cb4e3a6d427abe45a7d0a34da05bd8fd4dfce5c831e495c39f419752544c364239687d92462a4af4bc3e5ea55357b51d9bbe87fdb2507b5a4958b3090700ac64"
         }
     }
 }

@@ -22,7 +22,7 @@ for mc, spec in specs.items():
         names = z.namelist()
         prefix = hosts['fs']['package']
         supported = {host: manifest['targets'][mc] for host, manifest in hosts.items() if mc in manifest['targets']}
-        cml_range = ['>=' + cml.get('minimum', cml['release']), '>=3.0-1.21.1 <3.0-beta']
+        cml_range = ['>=' + published['version'] + ' <' + cml['release'] + '-beta', '>=' + cml['release']]
         assert meta['depends']['bbs'] == cml_range + ['=' + spec['version'] for spec in supported.values()]
         for adapter in meta['languageAdapters'].values():
             assert adapter.replace('.', '/') + '.class' in names
